@@ -115,6 +115,9 @@ export function useAppBootstrap() {
         if (typeof target === "string" && target && target !== route.path) router.push(target);
       }),
       events.on("app:quick-add", () => ui.openQuickAdd()),
+      events.on("app:open-settings", (section: unknown) => {
+        ui.openSettings(typeof section === "string" && section ? section : "general");
+      }),
       events.on("sync:status", (status: SyncStatus) => {
         if (status) sync.status = status;
       }),

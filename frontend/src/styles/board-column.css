@@ -91,15 +91,21 @@
 .name.editable:hover {
   background: var(--bg-hover);
 }
+/* 任务数：做成独立小胶囊，避免被误读成"列序号" */
 .count {
-  font-size: calc(12px * var(--fs-scale, 1));
-  font-weight: 400;
+  font-size: calc(11px * var(--fs-scale, 1));
+  font-weight: 500;
   color: var(--text-muted);
-  background: transparent;
-  border-radius: 0;
-  padding: 0;
+  background: var(--bg-hover);
+  border-radius: 999px;
+  padding: 0 6px;
+  margin-left: 6px;
+  line-height: 16px;
+  height: 16px;
+  display: inline-flex;
+  align-items: center;
 }
-.add {
+.more {
   margin-left: auto;
   color: var(--text-muted);
   padding: 2px 4px;

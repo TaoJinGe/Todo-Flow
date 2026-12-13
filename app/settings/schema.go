@@ -99,6 +99,12 @@ var Items = []Item{
 	s("appearance.showTaskCounts", "boolean", "true", ScopeSynced, CategoryAppearance),
 	s("appearance.showCompleted", "boolean", "true", ScopeSynced, CategoryAppearance),
 	s("appearance.animations", "boolean", "true", ScopeSynced, CategoryAppearance),
+	// 滚轮横向滚动速度倍率（Shift + 滚轮）：1 = 原生速度
+	s("appearance.wheelSpeed", "number", "2", ScopeSynced, CategoryAppearance),
+	// 高频优先：按各列使用次数自动排序
+	s("appearance.autoSortByUsage", "boolean", "false", ScopeSynced, CategoryAppearance),
+	// 看板隐藏的列（原本存在 localStorage，升级/换设备会丢，改存设置）
+	s("board.hiddenColumns", "json", `[]`, ScopeSynced, CategoryGeneral),
 
 	// 任务偏好
 	s("tasks.defaultListId", "string", "inbox", ScopeSynced, CategoryTasks),

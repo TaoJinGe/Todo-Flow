@@ -620,3 +620,12 @@ Todo Flow 已具备日常使用的完整功能与可复现验证记录，Windows
 - 修复：全量替换为 `font-size: calc(Npx * var(--fs-scale, 1))`（78 个文件 / 258 处）；`--fs-scale = fontSize / 14`，基准 14px 时与原值完全一致。
 - 另：`setMany()` 保存后立即调用 `applyPlatformEffects()`，不再依赖后端 `settings:changed` 广播。
 - 教训：新增样式时字号一律写 `calc(Xpx * var(--fs-scale, 1))`，别再直接写 px，否则下次字号设置又会漏掉。
+## 59. 六项交互修复 + 高频排序（2026-12-13，v0.2.39）
+
+- 滚轮：原先有两个监听（`onScrollerWheel` + 模板 `@wheel`），叠加成 1+倍率；已合并为单个 `passive:false` 监听，倍率取 `appearance.wheelSpeed`（默认 2）。
+- 隐藏列：从 localStorage 迁到后端设置 `board.hiddenColumns`（json, synced），首次读取时迁移旧值；升级换数据目录不再丢。
+- 托盘/快捷键：新增 `core.EventOpenSettings = "app:open-settings"` 与 `Hub.OpenSettings(section)`，前端 bootstrap 监听后 `ui.openSettings(section)`；另保留 `/settings/:section` 路由兜底（`SettingsOpenView`）。
+- 平移选区：`beginBoardPan` 里 `preventDefault` + `body.user-select:none` + 清选区，`endBoardPan` 复原。
+- 列头点击：加 5px 阈值（`pendingColumn`），未移动松手 → `renamingKey`；移动 → `startColumnDrag`。教训：把 click 改造成拖拽时必须显式保留"单击"语义。
+- 列标题数字是任务数，不是序号：改成胶囊样式（`.count`），并保留 `appearance.showTaskCounts` 开关。
+- 高频排序：`appearance.autoSortByUsage`；使用次数存 `localStorage["tf.listUsage"]`，在新建/勾选/打开详情时 `bumpUsage(columnKey)`。

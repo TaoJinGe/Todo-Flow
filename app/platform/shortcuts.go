@@ -24,7 +24,7 @@ func (d *Desktop) definitions() []shortcutDef {
 		}},
 		{action: "settings", setting: "shortcuts.global.settings", handler: func() {
 			d.ShowWindow()
-			d.hub.Navigate("/settings")
+			d.hub.OpenSettings("")
 		}},
 	}
 }

@@ -31,6 +31,12 @@ const { t } = useI18n();
     <SettingRow setting-key="appearance.density">
       <SettingSelect setting-key="appearance.density" options-key="density" />
     </SettingRow>
+    <SettingRow setting-key="appearance.wheelSpeed">
+      <SettingNumber setting-key="appearance.wheelSpeed" :min="1" :max="4" :step="0.5" unit-key="settings.units.times" />
+    </SettingRow>
+    <SettingRow setting-key="appearance.autoSortByUsage">
+      <SettingToggle setting-key="appearance.autoSortByUsage" />
+    </SettingRow>
 
     <GroupHead :title="t('settings.groups.layout')" />
     <SettingRow setting-key="appearance.sidebarVisible">

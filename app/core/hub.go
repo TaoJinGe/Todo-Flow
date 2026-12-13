@@ -15,6 +15,7 @@ const (
 	EventSettingsChanged = "settings:changed"
 	EventNavigate        = "app:navigate"
 	EventQuickAdd        = "app:quick-add"
+	EventOpenSettings    = "app:open-settings"
 	EventSyncStatus      = "sync:status"
 	EventNotify          = "app:notify"
 	EventReminderFired   = "reminder:fired"
@@ -73,3 +74,6 @@ func (h *Hub) QuickAdd() { h.Emit(EventQuickAdd, nil) }
 
 // Notify 在前端展示一条应用内提示。
 func (h *Hub) Notify(message string) { h.Emit(EventNotify, message) }
+
+// OpenSettings 让前端弹出设置悬浮窗（可指定分类）。
+func (h *Hub) OpenSettings(section string) { h.Emit(EventOpenSettings, section) }

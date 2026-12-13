@@ -41,21 +41,21 @@ func (d *Desktop) CreateTray() {
 	})
 	menu.Add(tr(lang, "settings")).OnClick(func(*application.Context) {
 		d.ShowWindow()
-		d.hub.Navigate("/settings")
+		d.hub.OpenSettings("")
 	})
 	menu.AddSeparator()
 	menu.Add(tr(lang, "sync")).OnClick(func(*application.Context) {
 		if d.OnSync != nil {
 			d.OnSync()
 		} else {
-			d.hub.Navigate("/settings/sync")
+			d.hub.OpenSettings("sync")
 		}
 	})
 	menu.Add(tr(lang, "checkUpdate")).OnClick(func(*application.Context) {
 		if d.OnCheckUpdate != nil {
 			d.OnCheckUpdate()
 		} else {
-			d.hub.Navigate("/settings/update")
+			d.hub.OpenSettings("update")
 		}
 	})
 	menu.AddSeparator()

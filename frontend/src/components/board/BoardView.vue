@@ -210,7 +210,15 @@ function onScrollerWheel(event: WheelEvent) {
   const el = scroller.value;
   if (!el) return;
   event.preventDefault();
-  el.scrollLeft += event.deltaY;
+  // 滚动条按需显现（停止 1 秒后淡出）
+  barVisible.value = true;
+  if (shiftTimer) clearTimeout(shiftTimer);
+  shiftTimer = setTimeout(() => {
+    if (!panning.value) barVisible.value = false;
+  }, 1000);
+  // 倍率来自设置：1 = 系统默认速度，默认 2 更快一点
+  const delta = Math.abs(event.deltaY) >= Math.abs(event.deltaX) ? event.deltaY : event.deltaX;
+  el.scrollLeft += delta * settings.wheelSpeed;
 }
 
 onMounted(() => {
@@ -299,6 +307,7 @@ async function applyColumnDrop(columnKey: string, id: string) {
 
 async function addTo(columnKey: string, title: string) {
   if (!title.trim()) return;
+  bumpUsage(columnKey);
   let listId = props.listId;
   if (props.groupBy === "list") listId = columnKey;
   if (!listId) listId = lists.inbox?.id ?? "inbox";
@@ -315,6 +324,17 @@ async function addTo(columnKey: string, title: string) {
     await tasks.update(taskInput({ id: created.id, tagIds: [columnKey] }));
   }
   ui.toast(t("toast.taskCreated"), "success");
+}
+
+// 高频优先需要的使用计数：新建、勾选完成、打开详情都算"用了这一列"
+function toggleTask(listKey: string, taskId: string) {
+  bumpUsage(listKey);
+  void toggle(taskId);
+}
+
+function selectTask(listKey: string, taskId: string) {
+  bumpUsage(listKey);
+  tasks.select(taskId);
 }
 
 async function toggle(taskId: string) {
@@ -336,11 +356,11 @@ const columns = computed(() =>
   }),
 );
 
-// 被隐藏的列（例如用户"删除"了收集箱）：纯前端视图偏好，存 localStorage，重启后依旧隐藏
+// 隐藏的列（例如用户"删除"了收集箱）。存后端设置，升级软件或换设备都不会丢；
+// localStorage 里的旧值只用于一次性迁移。
 const HIDDEN_KEY = "tf.hiddenColumns";
-const hiddenLists = ref<string[]>(readHidden());
-
-function readHidden(): string[] {
+const hiddenLists = ref<string[]>([]);
+function readLegacyHidden(): string[] {
   try {
     const raw = localStorage.getItem(HIDDEN_KEY);
     const parsed = raw ? (JSON.parse(raw) as unknown) : [];
@@ -349,33 +369,77 @@ function readHidden(): string[] {
     return [];
   }
 }
-
-function persistHidden() {
-  try {
-    localStorage.setItem(HIDDEN_KEY, JSON.stringify(hiddenLists.value));
-  } catch {
-    // 忽略隐私模式下的写入失败
+function syncHiddenFromSettings() {
+  const stored = settings.hiddenColumns;
+  if (stored.length) {
+    hiddenLists.value = stored;
+    localStorage.removeItem(HIDDEN_KEY);
+    return;
+  }
+  const legacy = readLegacyHidden();
+  if (legacy.length) {
+    hiddenLists.value = legacy;
+    void persistHidden();
+  } else {
+    hiddenLists.value = [];
   }
 }
-
+async function persistHidden() {
+  try {
+    await settings.set("board.hiddenColumns", JSON.stringify(hiddenLists.value));
+  } catch {
+    // 写设置失败时至少保住内存状态
+  }
+}
 async function hideList(id: string) {
   if (!id || hiddenLists.value.includes(id)) return;
   hiddenLists.value = [...hiddenLists.value, id];
-  persistHidden();
+  await persistHidden();
 }
-
 async function unhideLists() {
   hiddenLists.value = [];
-  persistHidden();
+  await persistHidden();
 }
-
+onMounted(syncHiddenFromSettings);
+watch(() => settings.values["board.hiddenColumns"], syncHiddenFromSettings);
+/* ---------- 高频优先：按各列使用次数自动排序 ---------- */
+const USAGE_KEY = "tf.listUsage";
+const listUsage = ref<Record<string, number>>(readUsage());
+function readUsage(): Record<string, number> {
+  try {
+    const raw = localStorage.getItem(USAGE_KEY);
+    const parsed = raw ? (JSON.parse(raw) as Record<string, unknown>) : {};
+    const out: Record<string, number> = {};
+    for (const [key, value] of Object.entries(parsed)) {
+      if (typeof value === "number" && value > 0) out[key] = value;
+    }
+    return out;
+  } catch {
+    return {};
+  }
+}
+function bumpUsage(key: string) {
+  if (!key) return;
+  listUsage.value = { ...listUsage.value, [key]: (listUsage.value[key] ?? 0) + 1 };
+  try {
+    localStorage.setItem(USAGE_KEY, JSON.stringify(listUsage.value));
+  } catch {
+    // 忽略写入失败
+  }
+}
+function columnsByUsage(list: typeof columns.value): typeof columns.value {
+  const usage = listUsage.value;
+  return list.slice().sort((a, b) => (usage[b.key] ?? 0) - (usage[a.key] ?? 0));
+}
 const visibleColumns = computed(() => {
-  const base = columns.value
+  const filtered = columns.value
     .filter((column) => !hiddenLists.value.includes(column.key))
     .filter((column) => !hideEmpty.value || (column.tasks ?? []).length > 0);
+  // 高频优先：用的最多的列排最左，次数相同时保持手动顺序
+  const base = settings.autoSortByUsage ? columnsByUsage(filtered) : filtered;
   const order = previewOrder.value;
   if (!order.length) return base;
-  // 拖拽中按预览顺序渲染：被拖的列让出空位，其它列实时挤开
+  // 拖拽中按预览顺序渲染：被拖的列让出空位，其它列实时实时挤开
   const byKey = new Map(base.map((column) => [column.key, column]));
   const sorted = order.map((key) => byKey.get(key)).filter((column): column is (typeof base)[number] => Boolean(column));
   for (const column of base) {
@@ -383,7 +447,6 @@ const visibleColumns = computed(() => {
   }
   return sorted;
 });
-
 
 /* ---------- 列拖拽（指针实现：整列浮起跟手，其余列实时让位） ---------- */
 
@@ -435,14 +498,6 @@ function onBoardPointerLeave() {
   if (!panning.value) barVisible.value = false;
 }
 
-function onBoardWheel(event: WheelEvent) {
-  if (!event.shiftKey) return;
-  barVisible.value = true;
-  if (shiftTimer) clearTimeout(shiftTimer);
-  shiftTimer = setTimeout(() => {
-    if (!panning.value) barVisible.value = false;
-  }, 1000);
-}
 
 // 空白处（列与列之间的缝隙、列外层空白）按住就能左右拖动看板
 function isBlankBoardArea(target: EventTarget | null): boolean {
@@ -459,6 +514,11 @@ function beginBoardPan(event: PointerEvent) {
   if (event.button !== 0) return;
   const el = scroller.value;
   if (!el) return;
+  // 阻止拖动时进入文字选择模式（贴边继续拖不会把标题刷蓝）
+  event.preventDefault();
+  document.getSelection()?.removeAllRanges();
+  document.body.classList.add("tf-panning");
+  document.body.style.userSelect = "none";
   panStart = { x: event.clientX, left: el.scrollLeft, active: true };
   panning.value = true;
   barVisible.value = true;
@@ -477,6 +537,8 @@ function moveBoardPan(event: PointerEvent) {
 function endBoardPan() {
   panStart.active = false;
   panning.value = false;
+  document.body.classList.remove("tf-panning");
+  document.body.style.userSelect = "";
   document.body.style.cursor = "";
   window.removeEventListener("pointermove", moveBoardPan);
   if (!barVisible.value) barVisible.value = false;
@@ -499,21 +561,49 @@ function columnElements(): HTMLElement[] {
   return Array.from(document.querySelectorAll<HTMLElement>(".scroller .column"));
 }
 
+// 列头按下：先只记录，移动超过阈值才开始拖动；
+// 没移动就松手 = 点标题，进入重命名（和以前直接点标题一样）。
+let pendingColumn: { key: string; x: number; y: number; el: HTMLElement } | null = null;
 function beginColumnDrag(key: string, event: PointerEvent) {
   if (props.groupBy !== "list" && props.groupBy !== "section") return;
   const el = (event.currentTarget as HTMLElement).closest<HTMLElement>(".column");
   if (!el) return;
+  pendingColumn = { key, x: event.clientX, y: event.clientY, el };
+  window.addEventListener("pointermove", onPendingColumnMove);
+  window.addEventListener("pointerup", onPendingColumnUp, { once: true });
+}
+function onPendingColumnMove(event: PointerEvent) {
+  if (!pendingColumn) return;
+  const dx = event.clientX - pendingColumn.x;
+  const dy = event.clientY - pendingColumn.y;
+  if (Math.hypot(dx, dy) < 5) return;
+  const { key, el, x, y } = pendingColumn;
+  cancelPendingColumn();
+  startColumnDrag(key, el, x, y);
+  moveColumnDrag(event);
+}
+function onPendingColumnUp() {
+  const pending = pendingColumn;
+  cancelPendingColumn();
+  // 没拖动 = 单击标题，直接进入重命名
+  if (pending) renamingKey.value = pending.key;
+}
+function cancelPendingColumn() {
+  pendingColumn = null;
+  window.removeEventListener("pointermove", onPendingColumnMove);
+  window.removeEventListener("pointerup", onPendingColumnUp);
+}
+function startColumnDrag(key: string, el: HTMLElement, startX: number, startY: number) {
   const rect = el.getBoundingClientRect();
-  dragOffset = { x: event.clientX - rect.left, y: event.clientY - rect.top };
+  dragOffset = { x: startX - rect.left, y: startY - rect.top };
   columnDragKey.value = key;
   previewOrder.value = visibleColumns.value.map((column) => column.key);
   floating.value = { key, left: rect.left, top: rect.top, width: rect.width, height: rect.height };
-  lastPointerX = event.clientX;
+  lastPointerX = startX;
   window.addEventListener("pointermove", moveColumnDrag);
   window.addEventListener("pointerup", endColumnDrag, { once: true });
   document.body.style.cursor = "grabbing";
 }
-
 // 拖到看板左右边缘时自动横向滚动，让远处的列也能拖到最前/最后
 function updateAutoScroll(clientX: number) {
   const el = scroller.value;
@@ -621,7 +711,6 @@ async function endColumnDrag() {
       @pointerdown="onPointerDown"
       @pointermove="onBoardPointerMove"
       @pointerleave="onBoardPointerLeave"
-      @wheel.passive="onBoardWheel"
       @click.capture="onClickCapture"
     >
       <template v-for="column in visibleColumns" :key="column.key">
@@ -656,8 +745,8 @@ async function endColumnDrag() {
           :renaming-column="renamingKey === column.key"
           @rename-done="renamingKey = ''"
           @add-task="(title) => addTo(column.key, title)"
-          @toggle="toggle"
-          @select="tasks.select($event)"
+          @toggle="toggleTask(column.key, $event)"
+          @select="selectTask(column.key, $event)"
         />
       </template>
       <!-- 跟在最后一列后面：按清单分组时新建一列清单，按分组时新建一个分组 -->

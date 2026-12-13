@@ -104,3 +104,8 @@
 .scroller.panning {
   cursor: grabbing;
 }
+
+/* 拖动平移期间禁止选中文字，避免贴边继续拖时把内容刷蓝 */
+body.tf-panning, body.tf-panning * {
+  user-select: none !important;
+}

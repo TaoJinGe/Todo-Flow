@@ -213,7 +213,6 @@ function onDragStart(event: DragEvent, taskId: string) {
         class="name"
         :class="{ editable: canRename }"
         :title="canRename ? t('common.edit') : undefined"
-        @click.stop="requestMenu"
       >{{ label }}</span>
       <span v-if="!props.collapsed && showCount" class="count">{{ activeTasks.length }}</span>
       <div

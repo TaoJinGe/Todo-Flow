@@ -11,6 +11,7 @@ const FocusView = () => import("../views/FocusView.vue");
 const FocusFloating = () => import("../views/FocusFloating.vue");
 const HabitsView = () => import("../views/HabitsView.vue");
 const StatsView = () => import("../views/StatsView.vue");
+const SettingsOpenView = () => import("../views/settings/SettingsOpenView.vue");
 
 // 首页为「待办」看板（列 = 清单）；其余视图由最左侧图标栏进入。
 export const router = createRouter({
@@ -31,6 +32,9 @@ export const router = createRouter({
     { path: "/focus-floating", name: "focus-floating", component: FocusFloating, meta: { title: "focus.title" } },
     { path: "/habits", name: "habits", component: HabitsView, meta: { title: "nav.habits" } },
     { path: "/stats", name: "stats", component: StatsView, meta: { title: "nav.stats" } },
+    // 旧设置入口：渲染空视图并在挂载时弹出设置悬浮窗，随后回到首页
+    { path: "/settings/:section?", name: "settings-open", component: SettingsOpenView },
     { path: "/:pathMatch(.*)*", redirect: "/" },
   ],
 });
+
