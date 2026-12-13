@@ -181,7 +181,7 @@ export default {
     autoCheckHint: "啟動後自動檢查 GitHub Releases",
     autoDownloadHint: "發現新版本後自動下載，安裝前仍需確認",
     downloadHint: "下載後驗證 SHA256，安裝前會再次確認",
-    installStarted: "已啟動安裝程式", openReleasePage: "開啟版本頁面",
+    installStarted: "正在關閉應用並啟動安裝程式…", openReleasePage: "開啟版本頁面",
   },
   about: {
     title: "關於", name: "軟體名稱", version: "版本", repository: "GitHub 儲存庫",

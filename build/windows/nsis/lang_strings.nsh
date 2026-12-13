@@ -1,4 +1,4 @@
-# 安装程序自定义文案（五语言）
+﻿# 安装程序自定义文案（五语言）
 #
 # 职责：集中维护本安装器自有界面的多语言字符串，不包含 MUI 自带页面文案。
 # 使用方：project.nsi（MUI 语言声明之后）、install_dir_page.nsh（页面函数）。
@@ -130,3 +130,9 @@
     "This Windows architecture is not supported. Supported: ${ARCH}" \
     "現在の Windows アーキテクチャには対応していません。対応: ${ARCH}" \
     "Esta arquitectura de Windows no es compatible. Compatible: ${ARCH}"
+!insertmacro TF_LANG_STRING TF_CLOSED_RUNNING \
+    "已检测到正在运行的 Todo Flow，已自动关闭旧版本以便覆盖安装。" \
+    "已偵測到正在執行的 Todo Flow，已自動關閉舊版本以便覆寫安裝。" \
+    "A running Todo Flow was detected and has been closed so the files can be replaced." \
+    "実行中の Todo Flow を検出したため、上書きインストールのために終了しました。" \
+    "Se detectó Todo Flow en ejecución y se cerró para poder reemplazar los archivos."

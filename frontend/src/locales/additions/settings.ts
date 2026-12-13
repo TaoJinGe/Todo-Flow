@@ -219,7 +219,7 @@ export default {
     autoCheckHint: "启动后自动检查 GitHub Releases",
     autoDownloadHint: "发现新版本后自动下载，安装前仍需确认",
     downloadHint: "下载后校验 SHA256，安装前会再次确认",
-    installStarted: "已启动安装程序",
+  installStarted: "正在关闭应用并启动安装程序…",
     openReleasePage: "打开版本页面",
   },
   about: {

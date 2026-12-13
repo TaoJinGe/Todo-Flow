@@ -186,7 +186,7 @@ export default {
     autoCheckHint: "起動後に GitHub Releases を自動で確認します",
     autoDownloadHint: "新しいバージョンがあれば自動でダウンロードします。インストール前には確認します",
     downloadHint: "ダウンロード後に SHA256 を検証し、インストール前に再度確認します",
-    installStarted: "インストーラーを起動しました", openReleasePage: "リリースページを開く",
+    installStarted: "アプリを終了してインストーラーを起動しています…", openReleasePage: "リリースページを開く",
   },
   about: {
     title: "このアプリについて", name: "アプリ名", version: "バージョン", repository: "GitHub リポジトリ",

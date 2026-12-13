@@ -629,3 +629,10 @@ Todo Flow 已具备日常使用的完整功能与可复现验证记录，Windows
 - 列头点击：加 5px 阈值（`pendingColumn`），未移动松手 → `renamingKey`；移动 → `startColumnDrag`。教训：把 click 改造成拖拽时必须显式保留"单击"语义。
 - 列标题数字是任务数，不是序号：改成胶囊样式（`.count`），并保留 `appearance.showTaskCounts` 开关。
 - 高频排序：`appearance.autoSortByUsage`；使用次数存 `localStorage["tf.listUsage"]`，在新建/勾选/打开详情时 `bumpUsage(columnKey)`。
+## 60. 更新安装前必须先退出应用（2026-12-13，v0.2.40）
+
+- 现象：应用内「检查更新 → 安装」，确认框说会关闭应用，实际没关，NSIS 覆盖 todoflow.exe 失败。
+- 根因：`UpdateService.Install` 只 `exec.Command(path).Start()`，从未调用退出；也没有任何"安装前关闭残留进程"的兜底。
+- 修复：① Install 启动安装包（`update.LaunchInstaller`，`DETACHED_PROCESS` + `HideWindow` + `Process.Release`）后立刻 `desktop.RequestQuit()`；② NSIS `Section` 开头 `taskkill /F /IM todoflow.exe` + `Sleep 600` 再写文件。
+- 坑：`project.nsi` / `lang_strings.nsh` 必须保存为 **UTF-8 with BOM**，否则 makensis 报 `Bad text encoding`；NSIS 里不要用 `${StrFunc} StrStr`（当前 NSIS 版本报 Invalid command）。
+- 验证：启动 bin/todoflow.exe 后跑 `installer.exe /S /D=C:\Temp\...`，进程数 1 → 0 且目录写入成功。

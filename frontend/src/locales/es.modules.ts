@@ -190,7 +190,7 @@ export default {
     autoCheckHint: "Busca en GitHub Releases al iniciar",
     autoDownloadHint: "Descarga las versiones nuevas automáticamente; instalar siempre pide confirmación",
     downloadHint: "Las descargas se verifican con SHA256 y la instalación pide confirmación",
-    installStarted: "Instalador iniciado", openReleasePage: "Abrir página de la versión",
+    installStarted: "Cerrando la app e iniciando el instalador…", openReleasePage: "Abrir página de la versión",
   },
   about: {
     title: "Acerca de", name: "Nombre de la app", version: "Versión", repository: "Repositorio de GitHub",

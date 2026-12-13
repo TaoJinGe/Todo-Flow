@@ -101,6 +101,11 @@ Function .onInit
 FunctionEnd
 
 Section
+    # 安装前关闭仍在前台运行的旧版本：todoflow.exe 被占用时无法覆盖文件。
+    # 应用内「检查更新 → 安装」会先自己退出，这里主要兜住手动双击安装包的情况。
+    nsExec::Exec 'cmd /c taskkill /F /IM todoflow.exe >nul 2>&1'
+    Pop $0
+    Sleep 600
     !insertmacro wails.setShellContext
 
     !insertmacro wails.webview2runtime

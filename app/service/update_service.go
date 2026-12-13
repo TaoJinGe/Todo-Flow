@@ -2,7 +2,6 @@ package service
 
 import (
 	"fmt"
-	"os/exec"
 	"path/filepath"
 	"runtime"
 	"strings"
@@ -131,9 +130,12 @@ func (s *UpdateService) Install(path string) error {
 	ext := strings.ToLower(filepath.Ext(path))
 	switch ext {
 	case ".exe", ".msi", ".dmg", ".appimage", ".deb":
-		cmd := exec.Command(path)
-		if err := cmd.Start(); err != nil {
-			return fmt.Errorf("无法启动安装程序: %w", err)
+		// 先排好"退出后再启动安装包"，再让应用退出：否则安装程序会和本进程抢 todoflow.exe
+		if err := update.LaunchInstaller(path); err != nil {
+			return err
+		}
+		if s.desktop != nil {
+			s.desktop.RequestQuit()
 		}
 		return nil
 	default:

@@ -183,7 +183,7 @@ export default {
     autoCheckHint: "Check GitHub Releases at startup",
     autoDownloadHint: "Download new versions automatically; installing still asks first",
     downloadHint: "Downloads are verified with SHA256 and installing asks again",
-    installStarted: "Installer started", openReleasePage: "Open release page",
+    installStarted: "Closing the app and starting the installer…", openReleasePage: "Open release page",
   },
   about: {
     title: "About", name: "App name", version: "Version", repository: "GitHub repository",
