@@ -60,15 +60,6 @@ export const useSettingsStore = defineStore("settings", {
     autoSortByUsage(state): boolean {
       return state.values["appearance.autoSortByUsage"] === "true";
     },
-    // 看板隐藏列：存后端设置，升级/多端不丢
-    hiddenColumns(state): string[] {
-      try {
-        const parsed = JSON.parse(state.values["board.hiddenColumns"] || "[]");
-        return Array.isArray(parsed) ? parsed.filter((item): item is string => typeof item === "string") : [];
-      } catch {
-        return [];
-      }
-    },
     naturalLanguage(state): boolean {
       return state.values["tasks.naturalLanguage"] !== "false";
     },

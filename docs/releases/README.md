@@ -16,6 +16,7 @@
 
 | 版本 | 发布日期 | 说明 |
 | --- | --- | --- |
+| [v0.2.45](https://github.com/TaoJinGe/todo-flow/releases/tag/v0.2.45) | 2026-12-14 | 移除隐藏列功能 |
 | [v0.2.44](https://github.com/TaoJinGe/todo-flow/releases/tag/v0.2.44) | 2026-12-14 | 卡片标题最多 6 行，超出省略 |
 | [v0.2.43](https://github.com/TaoJinGe/todo-flow/releases/tag/v0.2.43) | 2026-12-14 | Shift+滚轮不再点亮多列滚动条 |
 | [v0.2.42](https://github.com/TaoJinGe/todo-flow/releases/tag/v0.2.42) | 2026-12-14 | 修复更新安装白屏：改由安装程序关闭应用 |

@@ -105,8 +105,6 @@ var Items = []Item{
 	s("appearance.wheelSpeed", "number", "2", ScopeSynced, CategoryAppearance),
 	// 高频优先：按各列使用次数自动排序
 	s("appearance.autoSortByUsage", "boolean", "false", ScopeSynced, CategoryAppearance),
-	// 看板隐藏的列（原本存在 localStorage，升级/换设备会丢，改存设置）
-	s("board.hiddenColumns", "json", `[]`, ScopeSynced, CategoryGeneral),
 
 	// 任务偏好
 	s("tasks.defaultListId", "string", "inbox", ScopeSynced, CategoryTasks),

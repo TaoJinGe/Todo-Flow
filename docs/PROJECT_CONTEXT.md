@@ -660,3 +660,9 @@ Todo Flow 已具备日常使用的完整功能与可复现验证记录，Windows
 - 实现：`TaskCard.vue` 的 `.title` 加 `display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:6; line-clamp:6; overflow:hidden`，保留 `white-space:pre-wrap` 以支持手动换行。
 - 用行数而非固定高度，保证字号设置放大后仍是 6 行；列表/详情/搜索不截断。
 - 注意：`-webkit-line-clamp` 只对 `display:-webkit-box` 生效，普通 block 上无效。
+## 65. 移除「隐藏列」功能（2026-12-14，v0.2.45）
+
+- 需求：产品不需要隐藏列，直接去掉。
+- 删除清单：`hiddenLists` 状态与 localStorage 迁移、`board.hiddenColumns` 设置键与 getter、恢复按钮 `.restore-columns`、菜单项「隐藏本列」、`hideList/unhideLists`、对应 i18n（hideList/restoreColumns）。
+- 保留：空收集箱不占列（避免启动出现 `Inbox 0`），有任务时自动显示。
+- 副作用：以前被隐藏的列会重新出现；数据库里遗留的 `board.hiddenColumns` 值保留但不再读取。

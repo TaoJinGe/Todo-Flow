@@ -34,7 +34,6 @@ const emit = defineEmits<{
   renameSection: [id: string, name: string];
   removeSection: [id: string];
   clearSection: [id: string];
-  hideColumn: [id: string];
   requestMenu: [key: string, event: MouseEvent];
   renameDone: [];
 }>();

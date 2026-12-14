@@ -153,7 +153,6 @@ async function removeSection(id: string) {
       if (!ok) return;
       try {
         if (count > 0) await lists.clearTasks(id);
-        await hideList(id);
         await reload();
       } catch (error) {
         ui.toast(errorText(error), "error");
@@ -308,11 +307,6 @@ async function applyColumnDrop(columnKey: string, id: string) {
 async function addTo(columnKey: string, title: string) {
   if (!title.trim()) return;
   bumpUsage(columnKey);
-  // 往收集箱里加任务时如果它被隐藏了，自动取消隐藏，否则任务会看不见
-  if (columnKey === "inbox" && hiddenLists.value.includes("inbox")) {
-    hiddenLists.value = hiddenLists.value.filter((key) => key !== "inbox");
-    await persistHidden();
-  }
   let listId = props.listId;
   if (props.groupBy === "list") listId = columnKey;
   if (!listId) listId = lists.inbox?.id ?? "inbox";
@@ -361,52 +355,6 @@ const columns = computed(() =>
   }),
 );
 
-// 隐藏的列（例如用户"删除"了收集箱）。存后端设置，升级软件或换设备都不会丢；
-// localStorage 里的旧值只用于一次性迁移。
-const HIDDEN_KEY = "tf.hiddenColumns";
-const hiddenLists = ref<string[]>([]);
-function readLegacyHidden(): string[] {
-  try {
-    const raw = localStorage.getItem(HIDDEN_KEY);
-    const parsed = raw ? (JSON.parse(raw) as unknown) : [];
-    return Array.isArray(parsed) ? parsed.filter((item): item is string => typeof item === "string") : [];
-  } catch {
-    return [];
-  }
-}
-function syncHiddenFromSettings() {
-  const stored = settings.hiddenColumns;
-  if (stored.length) {
-    hiddenLists.value = stored;
-    localStorage.removeItem(HIDDEN_KEY);
-    return;
-  }
-  const legacy = readLegacyHidden();
-  if (legacy.length) {
-    hiddenLists.value = legacy;
-    void persistHidden();
-  } else {
-    hiddenLists.value = [];
-  }
-}
-async function persistHidden() {
-  try {
-    await settings.set("board.hiddenColumns", JSON.stringify(hiddenLists.value));
-  } catch {
-    // 写设置失败时至少保住内存状态
-  }
-}
-async function hideList(id: string) {
-  if (!id || hiddenLists.value.includes(id)) return;
-  hiddenLists.value = [...hiddenLists.value, id];
-  await persistHidden();
-}
-async function unhideLists() {
-  hiddenLists.value = [];
-  await persistHidden();
-}
-onMounted(syncHiddenFromSettings);
-
 /* ---------- 高频优先：按各列使用次数自动排序 ---------- */
 const USAGE_KEY = "tf.listUsage";
 const listUsage = ref<Record<string, number>>(readUsage());
@@ -440,7 +388,6 @@ const visibleColumns = computed(() => {
   const filtered = columns.value
     // 收集箱是系统内置清单：里面没任务时不出现在看板上，避免每次启动都冒出一个 "Inbox 0"
     .filter((column) => !(column.key === "inbox" && (column.tasks ?? []).length === 0))
-    .filter((column) => !hiddenLists.value.includes(column.key))
     .filter((column) => !hideEmpty.value || (column.tasks ?? []).length > 0);
   // 高频优先：用的最多的列排最左，次数相同时保持手动顺序
   const base = settings.autoSortByUsage ? columnsByUsage(filtered) : filtered;
@@ -483,7 +430,6 @@ watch(
 onBeforeUnmount(() => {
   document.removeEventListener("pointerdown", onDocPointerDownWhileRenaming, true);
 });
-watch(() => settings.values["board.hiddenColumns"], syncHiddenFromSettings);
 
 
 function openColumnMenu(key: string, event: MouseEvent) {
@@ -498,13 +444,12 @@ function menuColumn() {
   return visibleColumns.value.find((column) => column.key === key);
 }
 
-function menuAction(action: "edit" | "clear" | "hide" | "remove") {
+function menuAction(action: "edit" | "clear" | "remove") {
   const key = colMenu.value?.key ?? "";
   colMenu.value = null;
   if (!key) return;
   if (action === "edit") renamingKey.value = key;
   else if (action === "clear") void clearSection(key);
-  else if (action === "hide") void hideList(key);
   else void removeSection(key);
 }
 
@@ -772,7 +717,6 @@ async function endColumnDrag() {
           @rename-section="renameSection"
           @remove-section="removeSection"
           @clear-section="clearSection"
-          @hide-column="hideList"
           @request-menu="openColumnMenu"
           :renaming-column="renamingKey === column.key"
           @rename-done="renamingKey = ''"
@@ -790,14 +734,9 @@ async function endColumnDrag() {
         :is-inbox="colMenu.key === 'inbox'"
         @edit="menuAction('edit')"
         @clear="menuAction('clear')"
-        @hide="menuAction('hide')"
         @remove="menuAction('remove')"
         @close="colMenu = null"
       />
-      <button v-if="hiddenLists.length" type="button" class="restore-columns" @click="unhideLists">
-        <AppIcon name="refresh" :size="14" />
-        <span>{{ t("board.restoreColumns", { count: hiddenLists.length }) }}</span>
-      </button>
       <div v-if="canAddGroup" class="add-column" :style="{ width: `${settings.boardColumnWidth}px` }">
         <input
           v-if="groupAdding"

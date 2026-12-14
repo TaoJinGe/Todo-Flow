@@ -12,7 +12,6 @@ const props = defineProps<{
 const emit = defineEmits<{
   edit: [];
   clear: [];
-  hide: [];
   remove: [];
   close: [];
 }>();
@@ -52,10 +51,9 @@ onBeforeUnmount(() => {
 
 // 先派发动作、再关闭：父级就是靠动作事件去读当前菜单 key 的，
 // 提前 close 会让它读到空 key 而"点了没反应"。
-function run(action: "edit" | "clear" | "hide" | "remove") {
+function run(action: "edit" | "clear" | "remove") {
   if (action === "edit") emit("edit");
   else if (action === "clear") emit("clear");
-  else if (action === "hide") emit("hide");
   else emit("remove");
   emit("close");
 }
@@ -67,7 +65,6 @@ function run(action: "edit" | "clear" | "hide" | "remove") {
       <button type="button" @click="run('edit')">{{ t("common.edit") }}</button>
       <template v-if="listMode">
         <button type="button" @click="run('clear')">{{ t("board.clearList") }}</button>
-        <button type="button" @click="run('hide')">{{ t("board.hideList") }}</button>
       </template>
       <button type="button" class="danger" @click="run('remove')">
         {{ listMode ? (isInbox ? t("board.deleteList") : t("board.deleteList")) : t("common.delete") }}
