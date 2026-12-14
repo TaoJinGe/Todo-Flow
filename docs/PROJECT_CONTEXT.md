@@ -672,3 +672,9 @@ Todo Flow 已具备日常使用的完整功能与可复现验证记录，Windows
 - 匹配：遍历 `visibleColumns` 的 `tasks`，标题与 `stripMarks(notes)` 都要查；正文命中额外 `tasks.select()` 打开详情。
 - 定位：对 `[data-task-id]` 调 `scrollIntoView({block:'center',inline:'center'})` 同时横纵滚动；加 `.search-hit` 类高亮 1.6s（该类写在全局面板 CSS 里，因为卡片样式是 scoped）。
 - 坑：改模板嵌套层级时容易漏闭合 `</div>`，`vite` 报 `Element is missing end tag` 要顺手数一下层级。
+## 67. 多行添加任务 + 卡片无日期不占空白（2026-12-14，v0.2.47）
+
+- 快速添加：`BoardColumn.vue` 的输入从 `<input>` 换成 `<textarea rows="1">`，`@input="autosize"` 按 `scrollHeight` 撑高（上限 160px 后框内滚动）；`@keydown.enter.exact.prevent="submit"`，Shift+Enter 走浏览器默认换行；提交后 `draft=""` 并 `nextTick` 再 autosize 回到单行。
+- 提交时 `draft.replace(/\n{3,}/g,"\n\n").trim()`：压掉多余空行但保留用户的分行。
+- 卡片：`DueDateChip` 没日期时是 `opacity:0` 的占位按钮（这就是"标题下空白"的根源）。改为 `v-if="... && task.dueDate"`，整行 `<footer v-if="hasMeta">`，`hasMeta` 覆盖日期/优先级/子任务/标签/重复/置顶。
+- 教训：用 `opacity:0` 隐藏但有布局的元素会留下"看不见的空洞"，要隐藏就 `v-if` 掉。

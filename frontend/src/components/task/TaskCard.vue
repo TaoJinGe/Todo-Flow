@@ -27,6 +27,19 @@ const done = computed(() => props.task.status === "done");
 const overdue = computed(() => isOverdue(props.task));
 const fields = computed(() => settings.cardFields);
 
+// 没有日期/优先级/标签/子任务时不渲染底部一行，避免标题下面留一片空白
+const hasMeta = computed(() => {
+  const f = fields.value;
+  return (
+    (f.includes("date") && Boolean(props.task.dueDate)) ||
+    (f.includes("priority") && props.task.priority > 0) ||
+    (f.includes("subtasks") && props.task.subtaskTotal > 0) ||
+    (f.includes("tags") && (props.task.tags ?? []).length > 0) ||
+    Boolean(props.task.repeatRule) ||
+    Boolean(props.task.pinned)
+  );
+});
+
 const parts = computed(() => props.task.title.split(/(https?:\/\/[^\s]+)/g).filter(Boolean));
 const hasLink = computed(() => parts.value.some((part) => /^https?:\/\//.test(part)));
 </script>
@@ -69,8 +82,8 @@ const hasLink = computed(() => parts.value.some((part) => /^https?:\/\//.test(pa
         <span class="preview-title">{{ child.title }}</span>
       </li>
     </ul>
-    <footer class="meta">
-      <DueDateChip v-if="fields.includes('date')" :task="task" with-icon />
+    <footer v-if="hasMeta" class="meta">
+      <DueDateChip v-if="fields.includes('date') && task.dueDate" :task="task" with-icon />
       <span v-if="fields.includes('priority') && task.priority > 0" class="meta-item" :class="`p${task.priority}`">
         <AppIcon name="flag" :size="12" />
         {{ task.priority === 5 ? t("task.priorityHigh") : task.priority === 3 ? t("task.priorityMedium") : t("task.priorityLow") }}

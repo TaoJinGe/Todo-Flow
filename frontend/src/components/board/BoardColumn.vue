@@ -41,7 +41,7 @@ const emit = defineEmits<{
 const { t } = useI18n();
 const adding = ref(false);
 const draft = ref("");
-const inputRef = ref<HTMLInputElement | null>(null);
+const inputRef = ref<HTMLTextAreaElement | null>(null);
 const dropActive = ref(false);
 const renaming = ref(false);
 const nameDraft = ref("");
@@ -149,16 +149,28 @@ async function beginAdd() {
   adding.value = true;
   await nextTick();
   inputRef.value?.focus();
+  autosize();
+}
+
+// 输入框随内容自动长高（Shift+Enter 换行后也一样），最多 8 行后内部滚动
+function autosize(event?: Event) {
+  const el = (event?.target as HTMLTextAreaElement | null) ?? inputRef.value;
+  if (!el) return;
+  el.style.height = "auto";
+  el.style.height = `${Math.min(el.scrollHeight, 160)}px`;
 }
 
 function submit() {
-  const value = draft.value.trim();
+  // 去掉纯空行但保留用户自己的换行结构
+  const value = draft.value.replace(/\n{3,}/g, "\n\n").trim();
   if (!value) {
     adding.value = false;
     return;
   }
   emit("addTask", value);
   draft.value = "";
+  // 提交后清空并恢复单行高度
+  void nextTick().then(() => autosize());
 }
 
 function onDragOver(event: DragEvent) {
@@ -244,12 +256,14 @@ function onDragStart(event: DragEvent, taskId: string) {
     >
       <div class="add-block">
         <div v-if="adding" class="quick-add">
-          <input
+          <textarea
             ref="inputRef"
             v-model="draft"
-            type="text"
+            rows="1"
+            class="quick-add-input"
             :placeholder="t('task.titlePlaceholder')"
-            @keydown.enter.prevent="submit"
+            @input="autosize"
+            @keydown.enter.exact.prevent="submit"
             @keydown.esc="adding = false"
             @blur="submit"
           />
