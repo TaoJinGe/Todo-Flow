@@ -648,3 +648,9 @@ Todo Flow 已具备日常使用的完整功能与可复现验证记录，Windows
 - 根因：v0.2.40 在 `UpdateService.Install` 里启动安装包后调用 `desktop.RequestQuit()`，而这次调用正好在响前端 binding 的栈上，退出与 JS 调用互相等待 → WebView 卡死。
 - 修复：`Install` 只 `LaunchInstaller` 后立刻返回；关闭交给安装程序（NSIS Section 开头 `taskkill /F /IM todoflow.exe` + `Sleep 600` 再复制）。
 - 教训：Wails 的 binding 里不要触发 `App.Quit()`；需要退出就交给外部进程或延迟到事件循环空闲。
+## 63. Shift+滚轮会点亮多列滚动条（2026-12-14，v0.2.43）
+
+- 现象：按住 Shift 横向滚动看板时，鼠标扫过的每一列都出现竖排滚动条，且都停留一会儿；不按 Shift 时很快消失。
+- 根因：列滚动条由「hover」和「刚滚过（scrolling 类 + 900ms 定时器）」两条规则点亮。Shift+滚轮事件仍会以指针下的列为 target 冒泡，于是每列各挂一个定时器。
+- 修复：`markScrolling(event)` 忽略 `event.shiftKey`；提示时长 900ms → 500ms。
+- 教训：全局手势（如 Shift+滚轮横滚）与局部组件的手势反馈要显式区分，否则会互相误触发。

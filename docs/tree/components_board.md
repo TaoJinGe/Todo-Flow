@@ -6,3 +6,4 @@ frontend/src/components/board/BoardView.vue —— 看板容器：按分组维�
 frontend/src/components/board/BoardColumn.vue —— 单列容器：列头（点击标题原地改名、••• 菜单删除）、添加任务固定在列体第一行、活动任务卡片，并把已完成任务折叠在列底部（影响看板列）（关联 FLOW_ID：BOARD_QUICK_ADD_001、BOARD_SECTION_001）
 frontend/src/components/board/BoardColumnMenu.vue —— 列右键/⋯ 菜单：Teleport 到 body 的 fixed 菜单，视口夹取，整套看板同一时刻只开一个（关联 FLOW_ID：BOARD_MENU_001）
 app/platform/autostart.go —— 开机自启与静默启动（--silent）；autostart_windows.go 写 HKCU Run 注册表项；autostart_other.go 为非 Windows 占位（关联 FLOW_ID：APP_STARTUP_001）
+- 列滚动提示：`markScrolling()` 忽略 Shift+滚轮，普通滚轮 500ms 后淡出（v0.2.43）

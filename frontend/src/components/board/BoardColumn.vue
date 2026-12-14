@@ -133,16 +133,19 @@ const columnStyle = computed(() => {
 // 滚动时短暂显示滚动条：鼠标停在别处也知道这一列在滚
 const scrolling = ref(false);
 let scrollTimer: ReturnType<typeof setTimeout> | null = null;
-function markScrolling() {
+function markScrolling(event?: Event) {
+  // Shift + 滚轮是"横向滚动整个看板"，不是滚这一列：不要点亮列的滚动条
+  if (event instanceof WheelEvent && event.shiftKey) return;
   scrolling.value = true;
   if (scrollTimer) clearTimeout(scrollTimer);
   scrollTimer = setTimeout(() => {
     scrolling.value = false;
-  }, 900);
+  }, 500);
 }
 onBeforeUnmount(() => {
   if (scrollTimer) clearTimeout(scrollTimer);
 });
+
 async function beginAdd() {
   adding.value = true;
   await nextTick();
