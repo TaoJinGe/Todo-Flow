@@ -273,3 +273,8 @@ docs/releases/v0.2.48/README.en.md —— v0.2.48 English release notes (publish
 docs/releases/v0.2.48/README.es.md —— v0.2.48 notas de versión en español (publicadas)
 docs/releases/v0.2.48/README.zh-TW.md —— v0.2.48 繁體中文發佈說明（已發佈）
 docs/releases/v0.2.48/README.ja.md —— v0.2.48 日本語リリースノート（公開済み）
+docs/releases/v0.2.49/README.md —— v0.2.49 简体中文发布说明：搜索框移到标题栏（已发布）
+docs/releases/v0.2.49/README.en.md —— v0.2.49 English release notes (published)
+docs/releases/v0.2.49/README.es.md —— v0.2.49 notas de versión en español (publicadas)
+docs/releases/v0.2.49/README.zh-TW.md —— v0.2.49 繁體中文發佈說明（已發佈）
+docs/releases/v0.2.49/README.ja.md —— v0.2.49 日本語リリースノート（公開済み）

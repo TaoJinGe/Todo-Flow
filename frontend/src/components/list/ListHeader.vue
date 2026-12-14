@@ -46,7 +46,7 @@ function submitGroup() {
           + {{ t("view.groupSection") }}
         </button>
       </template>
-      <div class="spacer" />
+      <div class="spacer"><div id="board-search-slot" class="board-search-slot" /></div>
       <div class="switcher">
         <button type="button" :class="{ active: !boardMode }" :title="t('view.list')" @click="emit('mode', 'list')">
           <AppIcon name="list" :size="15" />
@@ -79,6 +79,7 @@ function submitGroup() {
   background: transparent;
 }
 .title-row {
+  /* 中间留白区放看板搜索框 */
   display: flex;
   align-items: center;
   gap: 8px;
@@ -135,5 +136,22 @@ function submitGroup() {
   .title-row .mini {
     display: none;
   }
+}
+.title-row {
+  position: relative;
+}
+/* 搜索框绝对定位在头部中间：不参与头部高度计算，列不会被往下挤 */
+.title-row .spacer {
+  flex: 1;
+  min-width: 0;
+}
+.board-search-slot {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  display: flex;
+  justify-content: center;
+  max-width: calc(100% - 360px);
 }
 </style>

@@ -92,7 +92,7 @@
 ## BOARD_SEARCH_001
 - FLOW_ID：BOARD_SEARCH_001
 - 功能名称：看板顶部搜索（标题/正文定位 + 多结果切换）
-- 入口页面：看板视图顶部搜索框
+- 入口页面：看板视图标题栏中间的搜索框（`#board-search-slot`，绝对定位不占头部高度）
 - 触发点：输入关键字（防抖由 computed 自动触发）、Enter/Shift+Enter、‹ › 按钮、Esc 清空
 - 前端文件：`frontend/src/components/board/BoardSearch.vue`、`frontend/src/components/board/BoardView.vue`
 - 前端函数或事件：`searchMatches`（computed）→ `applySearchMatch()` → `scrollIntoView` + `.search-hit` 高亮；`stepSearch()` 循环切换；正文命中时 `tasks.select()`

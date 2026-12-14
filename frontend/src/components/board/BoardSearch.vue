@@ -72,24 +72,30 @@ function onKey(event: KeyboardEvent) {
 .board-search {
   display: flex;
   align-items: center;
-  gap: 6px;
-  padding: 6px 10px 2px;
-  flex: none;
+  gap: 8px;
+  min-width: 0;
 }
 .box {
   display: flex;
   align-items: center;
-  gap: 6px;
-  width: 260px;
-  height: 30px;
-  padding: 0 8px;
-  border-radius: 8px;
+  gap: 8px;
+  width: clamp(220px, 30vw, 460px);
+  height: 38px;
+  padding: 0 12px;
+  border-radius: 12px;
   border: 1px solid var(--border);
   background: var(--bg-elevated);
   color: var(--text-muted);
+  box-shadow: var(--shadow-sm);
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+.box:hover {
+  border-color: var(--text-muted);
 }
 .box:focus-within {
   border-color: var(--accent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 18%, transparent);
+  color: var(--accent);
 }
 .input {
   flex: 1;
@@ -99,22 +105,23 @@ function onKey(event: KeyboardEvent) {
   box-shadow: none;
   background: transparent;
   padding: 0;
-  font-size: calc(12px * var(--fs-scale, 1));
+  font-size: calc(13px * var(--fs-scale, 1));
   color: var(--text);
 }
 .counter {
-  font-size: calc(11px * var(--fs-scale, 1));
+  font-size: calc(12px * var(--fs-scale, 1));
   color: var(--text-muted);
-  min-width: 34px;
+  min-width: 38px;
   text-align: center;
+  font-variant-numeric: tabular-nums;
 }
 .icon {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 24px;
-  height: 24px;
-  border-radius: 6px;
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
   color: var(--text-muted);
 }
 .icon:hover:not(:disabled) {
@@ -122,7 +129,7 @@ function onKey(event: KeyboardEvent) {
   color: var(--text);
 }
 .icon:disabled {
-  opacity: 0.4;
+  opacity: 0.35;
   cursor: default;
 }
 </style>

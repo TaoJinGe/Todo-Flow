@@ -741,7 +741,7 @@ async function endColumnDrag() {
 </script>
 
 <template>
-  <div class="board-wrap">
+  <Teleport defer to="#board-search-slot">
     <BoardSearch
       :query="searchQuery"
       :count="searchMatches.length"
@@ -751,7 +751,8 @@ async function endColumnDrag() {
       @next="stepSearch(1)"
       @clear="clearSearch"
     />
-    <div class="board">
+  </Teleport>
+  <div class="board">
     <div
       ref="scroller"
       class="scroller"
@@ -829,7 +830,6 @@ async function endColumnDrag() {
         <EmptyState :title="t('task.noTasks')" :hint="t('task.noTasksHint')" />
       </div>
     </div>
-  </div>
   </div>
 </template>
 
