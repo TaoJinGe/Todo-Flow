@@ -93,13 +93,13 @@
 - FLOW_ID：BOARD_SEARCH_001
 - 功能名称：看板顶部搜索（标题/正文定位 + 多结果切换）
 - 入口页面：看板视图标题栏中间的搜索框（`#board-search-slot`，绝对定位不占头部高度）
-- 触发点：输入关键字（防抖由 computed 自动触发）、Enter/Shift+Enter、‹ › 按钮、Esc 清空
+- 触发点：输入后按 Enter 才提交（`committedQuery`）、‹ › 切换、Esc 清空
 - 前端文件：`frontend/src/components/board/BoardSearch.vue`、`frontend/src/components/board/BoardView.vue`
 - 前端函数或事件：`searchMatches`（computed）→ `applySearchMatch()` → `scrollIntoView` + `.search-hit` 高亮；`stepSearch()` 循环切换；正文命中时 `tasks.select()`
 - API/后端入口：无（纯前端内存匹配）
 - 后端核心文件：无
 - 数据影响：只读，不改任务、不产生 `changes`
-- 状态变化：`searchQuery`、`searchIndex`；卡片临时高亮类 `search-hit`（1.6s 后移除）
+- 状态变化：`searchQuery`（输入值）、`committedQuery`（提交值）、`searchIndex`；命中卡片保持 `search-hit` 类直到切换/清空；切换时上一列 `.col-body` 复位 `scrollTo({top:0})`
 - 关联功能：BOARD_LOAD_001、TASK_DETAIL_001
 - 风险等级：低
 - 验证方式：搜索某张卡片标题断言计数为 `1/1` 且卡片带 `search-hit`；给任务写正文后搜正文词断言详情自动打开；搜索不存在词断言 `0/0` 且不滚动。

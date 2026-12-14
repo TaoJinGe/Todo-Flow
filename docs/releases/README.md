@@ -16,6 +16,7 @@
 
 | 版本 | 发布日期 | 说明 |
 | --- | --- | --- |
+| [v0.2.50](https://github.com/TaoJinGe/todo-flow/releases/tag/v0.2.50) | 2026-12-14 | 回车搜索、命中高亮、添加分组修复 |
 | [v0.2.49](https://github.com/TaoJinGe/todo-flow/releases/tag/v0.2.49) | 2026-12-14 | 搜索框移到标题栏并放大 |
 | [v0.2.48](https://github.com/TaoJinGe/todo-flow/releases/tag/v0.2.48) | 2026-12-14 | 列表模式铺满窗口 |
 | [v0.2.47](https://github.com/TaoJinGe/todo-flow/releases/tag/v0.2.47) | 2026-12-14 | 添加任务支持多行、无日期卡片去掉空白 |

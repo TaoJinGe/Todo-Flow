@@ -14,6 +14,7 @@ const emit = defineEmits<{
   prev: [];
   next: [];
   clear: [];
+  submit: [];
 }>();
 
 const { t } = useI18n();
@@ -28,10 +29,9 @@ function onInput(event: Event) {
 
 function onKey(event: KeyboardEvent) {
   if (event.key === "Enter") {
+    // 回车才开始搜索（打字过程中不跳转）
     event.preventDefault();
-    if (props.count === 0) return;
-    if (event.shiftKey) emit("prev");
-    else emit("next");
+    emit("submit");
   } else if (event.key === "Escape") {
     emit("clear");
     input.value?.blur();

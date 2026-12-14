@@ -690,3 +690,11 @@ Todo Flow 已具备日常使用的完整功能与可复现验证记录，Windows
 - 做法：`BoardView` 用 `<Teleport defer to="#board-search-slot">` 把 `BoardSearch` 渲染进 `ListHeader` 的 slot；slot 在 `.title-row` 里 `position:absolute; left:50%; top:50%`，**不参与头部高度**，所以列的位置回到没有搜索框时的 92px。
 - `defer` 很关键：目标节点在父组件里，普通 Teleport 在挂载早期可能找不到目标。
 - 踩坑：CSS 规则被追加到 `</style>` 之后（等于没生效），表现是"改了样式但页面没变"——改完要确认规则在 style 块内。
+## 70. 添加分组无法聚焦 + 搜索改回车（2026-12-14，v0.2.50）
+
+- 添加分组点不进：`isBlankBoardArea()` 对"不在 .column 里"的元素直接返回 true，`.add-column` 及其 input 被当成空白画布 → `beginBoardPan()` 里 `preventDefault()`，焦点进不去。
+  - 修复：函数开头先排除 `input, textarea, select, button, a, .add-column, .board-search, .col-menu`，其余逻辑不变。
+  - 教训：凡是"空白区手势"，必须先把所有交互元素列白名单排除。
+- 搜索改回车：新增 `committedQuery`（回车才赋值）+ `submitSearch()`；`searchMatches` 只依赖 `committedQuery`，打字不再触发跳转。
+- 上一条列复位：记录 `lastColumnEl`，切下一条时对上一列的 `.col-body` 调 `scrollTo({top:0})`。
+- 高亮改为"保持式"：`hitEl` 保存当前命中卡片，切下一条/清空时才移除类；CSS 用 3px 描边 + 6px 光晕 + 背景色 + 0.7s 脉冲动画。

@@ -404,15 +404,16 @@ const visibleColumns = computed(() => {
   return sorted;
 });
 
-/* ---------- 顶部搜索：在标题与正文里定位任务 ---------- */
+/* ---------- 顶部搜索：回车才搜索，标题与正文都能定位 ---------- */
 
 type SearchMatch = { columnKey: string; taskId: string; field: "title" | "body" };
 
-const searchQuery = ref("");
+const searchQuery = ref(""); // 输入框里的文字
+const committedQuery = ref(""); // 按回车后才生效的关键字
 const searchIndex = ref(0);
 
 const searchMatches = computed<SearchMatch[]>(() => {
-  const q = searchQuery.value.trim().toLowerCase();
+  const q = committedQuery.value.trim().toLowerCase();
   if (!q) return [];
   const out: SearchMatch[] = [];
   for (const column of visibleColumns.value) {
@@ -429,27 +430,66 @@ const searchMatches = computed<SearchMatch[]>(() => {
   return out;
 });
 
-watch(searchMatches, () => {
-  searchIndex.value = 0;
-  void applySearchMatch();
-});
+// 当前高亮的卡片 / 上一次定位到的列，切下一条时把上一条的列滚回顶部
+let hitEl: HTMLElement | null = null;
+let lastColumnEl: HTMLElement | null = null;
+
+function columnOf(el: HTMLElement): HTMLElement | null {
+  return el.closest<HTMLElement>(".column");
+}
 
 async function applySearchMatch() {
   const match = searchMatches.value[searchIndex.value];
-  if (!match) return;
+  if (!match) {
+    clearHighlight();
+    return;
+  }
   await nextTick();
   const el = document.querySelector<HTMLElement>(`[data-task-id="${match.taskId}"]`);
   if (!el) return;
+  const column = columnOf(el);
+  // 上一条所在的列：滚回顶部，不要让查看过的列停在中间
+  if (lastColumnEl && lastColumnEl !== column) {
+    const body = lastColumnEl.querySelector<HTMLElement>(".col-body");
+    if (body) body.scrollTo({ top: 0, behavior: "smooth" });
+  }
+  lastColumnEl = column;
+  clearHighlight();
+  hitEl = el;
+  el.classList.add("search-hit");
   // 横向滚到那一列、纵向滚到那张卡片
   el.scrollIntoView({ block: "center", inline: "center", behavior: "smooth" });
-  el.classList.add("search-hit");
-  window.setTimeout(() => el.classList.remove("search-hit"), 1600);
   // 命中正文时顺手打开详情，直接看到那段内容
   if (match.field === "body") tasks.select(match.taskId);
 }
 
+function clearHighlight() {
+  if (hitEl) hitEl.classList.remove("search-hit");
+  hitEl = null;
+}
+
 function onSearchInput(value: string) {
   searchQuery.value = value;
+  // 清空输入框就立刻退出搜索状态（不再边打边跳）
+  if (!value.trim()) {
+    committedQuery.value = "";
+    searchIndex.value = 0;
+    clearHighlight();
+    lastColumnEl = null;
+  }
+}
+
+// 回车：提交关键字并跳到第一个命中
+function submitSearch() {
+  const q = searchQuery.value.trim();
+  if (!q) {
+    clearSearch();
+    return;
+  }
+  committedQuery.value = q;
+  searchIndex.value = 0;
+  lastColumnEl = null;
+  void applySearchMatch();
 }
 
 function stepSearch(delta: number) {
@@ -461,7 +501,10 @@ function stepSearch(delta: number) {
 
 function clearSearch() {
   searchQuery.value = "";
+  committedQuery.value = "";
   searchIndex.value = 0;
+  clearHighlight();
+  lastColumnEl = null;
 }
 /* ---------- 列拖拽（指针实现：整列浮起跟手，其余列实时让位） ---------- */
 
@@ -541,6 +584,8 @@ function onBoardPointerLeave() {
 function isBlankBoardArea(target: EventTarget | null): boolean {
   const el = target as HTMLElement | null;
   if (!el || !el.closest) return false;
+  // 任何交互元素都不算空白：输入框、按钮、"添加分组"等，否则 preventDefault 会让它们无法聚焦
+  if (el.closest("input, textarea, select, button, a, .add-column, .board-search, .col-menu")) return false;
   if (!el.closest(".column")) return true;
   // 列内部：只认列体的空白处，卡片、标题、按钮等交互元素仍然正常点击
   const body = el.closest(".col-body");
@@ -750,6 +795,7 @@ async function endColumnDrag() {
       @prev="stepSearch(-1)"
       @next="stepSearch(1)"
       @clear="clearSearch"
+      @submit="submitSearch"
     />
   </Teleport>
   <div class="board">
