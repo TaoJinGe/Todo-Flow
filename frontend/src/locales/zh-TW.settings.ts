@@ -18,6 +18,7 @@ export default {
   labels: {
     "general.language": "介面語言",
     "general.startAtLogin": "開機時自動啟動",
+  "general.startupSilent": "開機時靜默啟動",
     "general.singleInstance": "單一執行個體",
     "general.backgroundPersist": "關閉視窗後於背景常駐",
     "general.defaultPage": "預設開啟頁面",
@@ -113,6 +114,7 @@ export default {
   },
   descriptions: {
     "general.startAtLogin": "登入系統後自動啟動 Todo Flow",
+  "general.startupSilent": "登入系統時只顯示托盤圖示，不自動彈出主視窗（需先開啟「開機時自動啟動」）",
     "general.singleInstance": "重複啟動時啟用既有視窗，而不是新開程序",
     "general.backgroundPersist": "關閉主視窗後繼續接收提醒與同步",
     "general.restoreLastLocation": "重新開啟軟體時回到上次的檢視",

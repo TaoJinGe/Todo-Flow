@@ -18,6 +18,8 @@ type runtimeStatus struct {
 	Shortcuts    map[string]string `json:"shortcuts"`
 	StartedAt    string            `json:"startedAt"`
 	WindowAlive  bool              `json:"windowAlive"`
+	LaunchMode   string            `json:"launchMode"`
+	SilentArg    bool              `json:"silentArg"`
 }
 
 // writeRuntimeStatus 把运行时能力状态写到数据目录，供诊断与 CLI 查询。
@@ -35,6 +37,8 @@ func (d *Desktop) writeRuntimeStatus() {
 		Shortcuts:    d.RegisteredShortcuts(),
 		StartedAt:    time.Now().UTC().Format(time.RFC3339),
 		WindowAlive:  d.Window != nil,
+		LaunchMode:   d.LaunchMode(),
+		SilentArg:    SilentLaunch(os.Args),
 	}
 	raw, err := json.MarshalIndent(status, "", "  ")
 	if err != nil {

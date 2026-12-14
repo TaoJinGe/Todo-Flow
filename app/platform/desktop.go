@@ -2,6 +2,7 @@ package platform
 
 import (
 	"fmt"
+	"os"
 	"runtime"
 	"sync"
 	"sync/atomic"
@@ -67,6 +68,10 @@ func (d *Desktop) Language() string {
 
 // LaunchMode 返回启动方式。
 func (d *Desktop) LaunchMode() string {
+	// 开机自启且勾选了静默启动：这次直接进托盘，不弹主窗口
+	if SilentLaunch(os.Args) {
+		return "tray"
+	}
 	mode, err := d.settings.Get("launch.mode")
 	if err != nil || mode == "" {
 		return "normal"
@@ -301,7 +306,7 @@ func (d *Desktop) Apply(keys []string) error {
 			}
 		case key == "general.language":
 			d.CreateTray()
-		case key == "general.startAtLogin":
+		case key == "general.startAtLogin", key == "general.startupSilent":
 			d.applyAutostart()
 		}
 	}

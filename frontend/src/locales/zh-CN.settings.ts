@@ -18,6 +18,7 @@ export default {
   labels: {
     "general.language": "界面语言",
     "general.startAtLogin": "开机自动启动",
+  "general.startupSilent": "开机时静默启动",
     "general.singleInstance": "单实例运行",
     "general.backgroundPersist": "关闭窗口后后台常驻",
     "general.defaultPage": "默认打开页面",
@@ -113,6 +114,7 @@ export default {
   },
   descriptions: {
     "general.startAtLogin": "登录系统后自动启动 Todo Flow",
+  "general.startupSilent": "登录系统时只显示托盘图标，不自动弹出主窗口（需先开启「开机自动启动」）",
     "general.singleInstance": "重复启动时激活已有窗口而不是新建进程",
     "general.backgroundPersist": "关闭主窗口后继续接收提醒与同步",
     "general.restoreLastLocation": "重新打开软件时回到上次的视图",

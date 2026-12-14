@@ -18,6 +18,7 @@ export default {
   labels: {
     "general.language": "Idioma de la interfaz",
     "general.startAtLogin": "Iniciar al arrancar",
+  "general.startupSilent": "Inicio silencioso",
     "general.singleInstance": "Instancia única",
     "general.backgroundPersist": "Seguir en segundo plano",
     "general.defaultPage": "Página inicial",
@@ -113,6 +114,7 @@ export default {
   },
   descriptions: {
     "general.startAtLogin": "Inicia Todo Flow automáticamente al entrar en el sistema",
+  "general.startupSilent": "Al iniciar sesión muestra solo el icono de la bandeja, sin abrir la ventana (requiere «Iniciar al arrancar»)",
     "general.singleInstance": "Al abrirla de nuevo se activa la ventana existente en lugar de crear un proceso",
     "general.backgroundPersist": "Sigue recibiendo recordatorios y sincronizando al cerrar la ventana principal",
     "general.restoreLastLocation": "Vuelve a la última vista al reabrir la app",

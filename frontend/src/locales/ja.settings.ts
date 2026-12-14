@@ -18,6 +18,7 @@ export default {
   labels: {
     "general.language": "表示言語",
     "general.startAtLogin": "自動起動",
+  "general.startupSilent": "起動時にサイレント起動",
     "general.singleInstance": "単一インスタンス",
     "general.backgroundPersist": "閉じても常駐",
     "general.defaultPage": "既定のページ",
@@ -113,6 +114,7 @@ export default {
   },
   descriptions: {
     "general.startAtLogin": "ログイン後に Todo Flow を自動で起動します",
+  "general.startupSilent": "サインイン時はトレイアイコンだけを表示し、ウィンドウを開きません（「自動起動」が前提）",
     "general.singleInstance": "再度起動すると、新しいプロセスではなく既存のウィンドウを表示します",
     "general.backgroundPersist": "メインウィンドウを閉じてもリマインダーと同期を続けます",
     "general.restoreLastLocation": "アプリを開き直したときに前回の表示に戻ります",

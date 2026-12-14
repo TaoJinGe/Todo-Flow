@@ -308,6 +308,11 @@ async function applyColumnDrop(columnKey: string, id: string) {
 async function addTo(columnKey: string, title: string) {
   if (!title.trim()) return;
   bumpUsage(columnKey);
+  // 往收集箱里加任务时如果它被隐藏了，自动取消隐藏，否则任务会看不见
+  if (columnKey === "inbox" && hiddenLists.value.includes("inbox")) {
+    hiddenLists.value = hiddenLists.value.filter((key) => key !== "inbox");
+    await persistHidden();
+  }
   let listId = props.listId;
   if (props.groupBy === "list") listId = columnKey;
   if (!listId) listId = lists.inbox?.id ?? "inbox";
@@ -401,7 +406,7 @@ async function unhideLists() {
   await persistHidden();
 }
 onMounted(syncHiddenFromSettings);
-watch(() => settings.values["board.hiddenColumns"], syncHiddenFromSettings);
+
 /* ---------- 高频优先：按各列使用次数自动排序 ---------- */
 const USAGE_KEY = "tf.listUsage";
 const listUsage = ref<Record<string, number>>(readUsage());
@@ -433,6 +438,8 @@ function columnsByUsage(list: typeof columns.value): typeof columns.value {
 }
 const visibleColumns = computed(() => {
   const filtered = columns.value
+    // 收集箱是系统内置清单：里面没任务时不出现在看板上，避免每次启动都冒出一个 "Inbox 0"
+    .filter((column) => !(column.key === "inbox" && (column.tasks ?? []).length === 0))
     .filter((column) => !hiddenLists.value.includes(column.key))
     .filter((column) => !hideEmpty.value || (column.tasks ?? []).length > 0);
   // 高频优先：用的最多的列排最左，次数相同时保持手动顺序
@@ -453,6 +460,31 @@ const visibleColumns = computed(() => {
 // 列菜单：全局只有一个，Teleport 到 body 并按视口夹取位置
 const colMenu = ref<{ key: string; x: number; y: number } | null>(null);
 const renamingKey = ref("");
+
+// 重命名输入框：点其它任何地方都要退出编辑（不能只依赖 blur，
+// 因为点击看板空白会 preventDefault 阻止焦点转移）
+function onDocPointerDownWhileRenaming(event: PointerEvent) {
+  if (!renamingKey.value) return;
+  const target = event.target as HTMLElement | null;
+  if (target?.closest(".rename-input")) return;
+  const input = document.querySelector<HTMLInputElement>(`.rename-input[data-rename="${renamingKey.value}"]`);
+  input?.blur();
+  renamingKey.value = "";
+}
+
+watch(
+  () => Boolean(renamingKey.value),
+  (active) => {
+    if (active) document.addEventListener("pointerdown", onDocPointerDownWhileRenaming, true);
+    else document.removeEventListener("pointerdown", onDocPointerDownWhileRenaming, true);
+  },
+);
+
+onBeforeUnmount(() => {
+  document.removeEventListener("pointerdown", onDocPointerDownWhileRenaming, true);
+});
+watch(() => settings.values["board.hiddenColumns"], syncHiddenFromSettings);
+
 
 function openColumnMenu(key: string, event: MouseEvent) {
   const rect = (event.currentTarget as HTMLElement | null)?.getBoundingClientRect();

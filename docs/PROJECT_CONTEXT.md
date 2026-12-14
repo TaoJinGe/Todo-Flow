@@ -636,3 +636,9 @@ Todo Flow 已具备日常使用的完整功能与可复现验证记录，Windows
 - 修复：① Install 启动安装包（`update.LaunchInstaller`，`DETACHED_PROCESS` + `HideWindow` + `Process.Release`）后立刻 `desktop.RequestQuit()`；② NSIS `Section` 开头 `taskkill /F /IM todoflow.exe` + `Sleep 600` 再写文件。
 - 坑：`project.nsi` / `lang_strings.nsh` 必须保存为 **UTF-8 with BOM**，否则 makensis 报 `Bad text encoding`；NSIS 里不要用 `${StrFunc} StrStr`（当前 NSIS 版本报 Invalid command）。
 - 验证：启动 bin/todoflow.exe 后跑 `installer.exe /S /D=C:\Temp\...`，进程数 1 → 0 且目录写入成功。
+## 61. 静默启动、重命名退出、空收集箱隐藏（2026-12-14，v0.2.41）
+
+- 静默启动：新增 `general.startupSilent`；Windows 下自己写 `HKCU\Software\Microsoft\Windows\CurrentVersion\Run\Todo Flow`（`platform/autostart_windows.go`），带 `--silent`；`Desktop.LaunchMode()` 见 `--silent` 直接返回 `tray`，`CreateWindow` 的 `Hidden` 生效。
+- 重命名退出：点看板空白会 `preventDefault`（为拖动平移），所以 `blur` 不触发；改为 `BoardView` 在 `renamingKey` 非空时挂 document 捕获 `pointerdown`，落点不在 `.rename-input` 就 `blur()` + 清空状态；`BoardColumn` 的 watch 也要处理 `active === false`（否则只清父级状态不会收起输入框）。
+- 空收集箱：`visibleColumns` 过滤掉"任务数为 0 的 inbox"；`addTo('inbox')` 时若 inbox 在隐藏列表则自动取消隐藏，保证任务不会不可见。
+- 坑：Vue `watch(getter)` 会在 setup 期间立即求值，把 watch 写在 ref 声明之前会触发 TDZ 报错——所以重命名监听要放在 `renamingKey` 之后。

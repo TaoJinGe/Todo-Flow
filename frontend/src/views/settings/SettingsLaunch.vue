@@ -3,6 +3,8 @@
 import { computed } from "vue";
 import { useI18n } from "vue-i18n";
 import SectionShell from "../../components/settings/SectionShell.vue";
+import SettingRow from "../../components/settings/SettingRow.vue";
+import SettingToggle from "../../components/settings/SettingToggle.vue";
 import { useSettingText, useSaver } from "../../components/settings/useSettingControls";
 import { useSettingsStore } from "../../stores/settings";
 
@@ -50,6 +52,9 @@ async function choose(mode: string) {
       </button>
     </div>
     <p class="note">{{ t("settings.launchIndependentHint") }}</p>
+    <SettingRow setting-key="general.startupSilent">
+      <SettingToggle setting-key="general.startupSilent" />
+    </SettingRow>
   </SectionShell>
 </template>
 

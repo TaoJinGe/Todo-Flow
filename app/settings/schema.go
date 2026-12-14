@@ -57,6 +57,8 @@ var Items = []Item{
 	// 常规
 	s("general.language", "string", "zh-CN", ScopeSynced, CategoryGeneral),
 	s("general.startAtLogin", "boolean", "false", ScopeLocal, CategoryGeneral),
+	// 开机自启时静默启动：只在托盘出现，不弹主窗口
+	s("general.startupSilent", "boolean", "false", ScopeLocal, CategoryGeneral),
 	restart(s("general.singleInstance", "boolean", "true", ScopeLocal, CategoryGeneral)),
 	s("general.backgroundPersist", "boolean", "true", ScopeLocal, CategoryGeneral),
 	s("general.defaultPage", "string", "board", ScopeSynced, CategoryGeneral),

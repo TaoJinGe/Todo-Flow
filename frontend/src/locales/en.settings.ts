@@ -18,6 +18,7 @@ export default {
   labels: {
     "general.language": "Interface language",
     "general.startAtLogin": "Launch at startup",
+  "general.startupSilent": "Silent launch at startup",
     "general.singleInstance": "Single instance",
     "general.backgroundPersist": "Keep running in background",
     "general.defaultPage": "Default page",
@@ -113,6 +114,7 @@ export default {
   },
   descriptions: {
     "general.startAtLogin": "Start Todo Flow automatically after you sign in",
+  "general.startupSilent": "Show only the tray icon at sign-in without opening the window (requires launch at startup)",
     "general.singleInstance": "Launching again activates the existing window instead of a new process",
     "general.backgroundPersist": "Keep receiving reminders and syncing after the main window closes",
     "general.restoreLastLocation": "Return to the last view when the app reopens",

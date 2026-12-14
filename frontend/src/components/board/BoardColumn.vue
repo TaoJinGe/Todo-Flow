@@ -60,7 +60,12 @@ function requestMenu(event: MouseEvent) {
 watch(
   () => props.renamingColumn,
   async (active) => {
-    if (!active || !canRename.value) return;
+    // 父级收起重命名（点空白/其它列）时同步关掉输入框
+    if (!active) {
+      renaming.value = false;
+      return;
+    }
+    if (!canRename.value) return;
     renaming.value = true;
     nameDraft.value = props.column.label;
     await nextTick();
