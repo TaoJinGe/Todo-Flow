@@ -169,7 +169,7 @@ export default {
     availableHint: "Stable builds only check for updates and never install automatically.",
     download: "Download update", downloadProgress: "Downloading {percent}%",
     downloaded: "Download complete", install: "Install",
-    installConfirm: "The app will close to install the update. Continue?",
+    installConfirm: "The installer will start and close the app automatically before replacing files. Continue?",
     releaseNotes: "Release notes", openReleases: "Open GitHub Releases",
     autoCheck: "Check for updates at startup", autoDownload: "Download updates automatically",
     signatureHint: "Packages are verified with SHA256; signature checks need a publisher key.",
@@ -183,7 +183,7 @@ export default {
     autoCheckHint: "Check GitHub Releases at startup",
     autoDownloadHint: "Download new versions automatically; installing still asks first",
     downloadHint: "Downloads are verified with SHA256 and installing asks again",
-    installStarted: "Closing the app and starting the installer…", openReleasePage: "Open release page",
+    installStarted: "Starting the installer…", openReleasePage: "Open release page",
   },
   about: {
     title: "About", name: "App name", version: "Version", repository: "GitHub repository",

@@ -130,12 +130,11 @@ func (s *UpdateService) Install(path string) error {
 	ext := strings.ToLower(filepath.Ext(path))
 	switch ext {
 	case ".exe", ".msi", ".dmg", ".appimage", ".deb":
-		// 先排好"退出后再启动安装包"，再让应用退出：否则安装程序会和本进程抢 todoflow.exe
+		// 只启动安装包，不在应用内自行退出：
+		// 之前的 RequestQuit 会让 js 调用挂住（窗口"未响应"）。
+		// 安装界面走到"开始安装"这一步时会自己 taskkill 掉本进程，再复制文件。
 		if err := update.LaunchInstaller(path); err != nil {
 			return err
-		}
-		if s.desktop != nil {
-			s.desktop.RequestQuit()
 		}
 		return nil
 	default:

@@ -172,7 +172,7 @@ export default {
     availableHint: "安定版は更新の確認のみを行い、自動ではインストールしません。",
     download: "更新をダウンロード", downloadProgress: "ダウンロード中 {percent}%",
     downloaded: "ダウンロード完了", install: "インストール",
-    installConfirm: "インストールのためアプリを終了します。続けますか？",
+    installConfirm: "インストーラーを起動します。インストーラーがアプリを終了してから上書きインストールします。続けますか？",
     releaseNotes: "リリースノート", openReleases: "GitHub Releases を開く",
     autoCheck: "起動時に更新を確認", autoDownload: "更新を自動でダウンロード",
     signatureHint: "更新パッケージは SHA256 で検証されます。署名検証には公開鍵の設定が必要です。",
@@ -186,7 +186,7 @@ export default {
     autoCheckHint: "起動後に GitHub Releases を自動で確認します",
     autoDownloadHint: "新しいバージョンがあれば自動でダウンロードします。インストール前には確認します",
     downloadHint: "ダウンロード後に SHA256 を検証し、インストール前に再度確認します",
-    installStarted: "アプリを終了してインストーラーを起動しています…", openReleasePage: "リリースページを開く",
+    installStarted: "インストーラーを起動しています…", openReleasePage: "リリースページを開く",
   },
   about: {
     title: "このアプリについて", name: "アプリ名", version: "バージョン", repository: "GitHub リポジトリ",

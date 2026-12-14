@@ -642,3 +642,9 @@ Todo Flow 已具备日常使用的完整功能与可复现验证记录，Windows
 - 重命名退出：点看板空白会 `preventDefault`（为拖动平移），所以 `blur` 不触发；改为 `BoardView` 在 `renamingKey` 非空时挂 document 捕获 `pointerdown`，落点不在 `.rename-input` 就 `blur()` + 清空状态；`BoardColumn` 的 watch 也要处理 `active === false`（否则只清父级状态不会收起输入框）。
 - 空收集箱：`visibleColumns` 过滤掉"任务数为 0 的 inbox"；`addTo('inbox')` 时若 inbox 在隐藏列表则自动取消隐藏，保证任务不会不可见。
 - 坑：Vue `watch(getter)` 会在 setup 期间立即求值，把 watch 写在 ref 声明之前会触发 TDZ 报错——所以重命名监听要放在 `renamingKey` 之后。
+## 62. 安装时不要再自己 Quit（2026-12-14，v0.2.42）
+
+- 现象：应用内点「安装」，确认后窗口发白、标题变「未响应」，安装界面也不出。
+- 根因：v0.2.40 在 `UpdateService.Install` 里启动安装包后调用 `desktop.RequestQuit()`，而这次调用正好在响前端 binding 的栈上，退出与 JS 调用互相等待 → WebView 卡死。
+- 修复：`Install` 只 `LaunchInstaller` 后立刻返回；关闭交给安装程序（NSIS Section 开头 `taskkill /F /IM todoflow.exe` + `Sleep 600` 再复制）。
+- 教训：Wails 的 binding 里不要触发 `App.Quit()`；需要退出就交给外部进程或延迟到事件循环空闲。

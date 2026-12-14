@@ -175,7 +175,7 @@ export default {
     availableHint: "Las versiones estables solo buscan actualizaciones; nunca se instalan solas.",
     download: "Descargar actualización", downloadProgress: "Descargando {percent}%",
     downloaded: "Descarga completada", install: "Instalar",
-    installConfirm: "La app se cerrará para instalar la actualización. ¿Continuar?",
+    installConfirm: "Se iniciará el instalador, que cerrará la app automáticamente antes de reemplazar los archivos. ¿Continuar?",
     releaseNotes: "Notas de la versión", openReleases: "Abrir GitHub Releases",
     autoCheck: "Buscar actualizaciones al iniciar", autoDownload: "Descargar actualizaciones automáticamente",
     signatureHint: "Los paquetes se verifican con SHA256; la firma requiere una clave del publicador.",
@@ -190,7 +190,7 @@ export default {
     autoCheckHint: "Busca en GitHub Releases al iniciar",
     autoDownloadHint: "Descarga las versiones nuevas automáticamente; instalar siempre pide confirmación",
     downloadHint: "Las descargas se verifican con SHA256 y la instalación pide confirmación",
-    installStarted: "Cerrando la app e iniciando el instalador…", openReleasePage: "Abrir página de la versión",
+    installStarted: "Iniciando el instalador…", openReleasePage: "Abrir página de la versión",
   },
   about: {
     title: "Acerca de", name: "Nombre de la app", version: "Versión", repository: "Repositorio de GitHub",

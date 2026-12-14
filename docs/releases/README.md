@@ -16,6 +16,7 @@
 
 | 版本 | 发布日期 | 说明 |
 | --- | --- | --- |
+| [v0.2.42](https://github.com/TaoJinGe/todo-flow/releases/tag/v0.2.42) | 2026-12-14 | 修复更新安装白屏：改由安装程序关闭应用 |
 | [v0.2.41](https://github.com/TaoJinGe/todo-flow/releases/tag/v0.2.41) | 2026-12-14 | 开机静默启动、重命名退出、隐藏空收集箱 |
 | [v0.2.40](https://github.com/TaoJinGe/todo-flow/releases/tag/v0.2.40) | 2026-12-13 | 应用内安装先退出应用，安装包自动关闭残留进程 |
 | [v0.2.39](https://github.com/TaoJinGe/todo-flow/releases/tag/v0.2.39) | 2026-12-13 | 滚轮调速、隐藏列持久化、高频排序等 6 项修复 |

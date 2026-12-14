@@ -191,7 +191,7 @@ export default {
     downloadProgress: "下载中 {percent}%",
     downloaded: "下载完成",
     install: "安装",
-    installConfirm: "安装将关闭当前程序，确定继续？",
+    installConfirm: "将启动安装程序，安装程序会自动关闭当前应用并覆盖安装。继续？",
     releaseNotes: "更新日志",
     openReleases: "打开 GitHub Releases",
     autoCheck: "启动时检查更新",

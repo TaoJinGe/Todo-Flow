@@ -167,7 +167,7 @@ export default {
     availableHint: "正式版本預設只檢查更新，不會自動安裝。",
     download: "下載更新", downloadProgress: "下載中 {percent}%",
     downloaded: "下載完成", install: "安裝",
-    installConfirm: "安裝將關閉目前程式，確定繼續？",
+    installConfirm: "將啟動安裝程式，安裝程式會自動關閉目前應用並覆寫安裝。繼續？",
     releaseNotes: "更新日誌", openReleases: "開啟 GitHub Releases",
     autoCheck: "啟動時檢查更新", autoDownload: "自動下載更新",
     signatureHint: "更新包會驗證 SHA256；簽章驗證需發佈方設定公開金鑰。",
@@ -181,7 +181,7 @@ export default {
     autoCheckHint: "啟動後自動檢查 GitHub Releases",
     autoDownloadHint: "發現新版本後自動下載，安裝前仍需確認",
     downloadHint: "下載後驗證 SHA256，安裝前會再次確認",
-    installStarted: "正在關閉應用並啟動安裝程式…", openReleasePage: "開啟版本頁面",
+    installStarted: "正在啟動安裝程式…", openReleasePage: "開啟版本頁面",
   },
   about: {
     title: "關於", name: "軟體名稱", version: "版本", repository: "GitHub 儲存庫",
