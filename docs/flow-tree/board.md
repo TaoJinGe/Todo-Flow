@@ -89,3 +89,17 @@
 - 关联功能：BOARD_DRAG_001、BOARD_PAN_001
 - 风险等级：中
 - 验证方式：把最右列拖到左边缘悬停 1.2s，断言 `scrollLeft` 由最大值降到 0、虚位变成第 1 位、松手后顺序落库；再拖到右边缘，断言松手后 600ms `scrollLeft` 不再变化。
+## BOARD_SEARCH_001
+- FLOW_ID：BOARD_SEARCH_001
+- 功能名称：看板顶部搜索（标题/正文定位 + 多结果切换）
+- 入口页面：看板视图顶部搜索框
+- 触发点：输入关键字（防抖由 computed 自动触发）、Enter/Shift+Enter、‹ › 按钮、Esc 清空
+- 前端文件：`frontend/src/components/board/BoardSearch.vue`、`frontend/src/components/board/BoardView.vue`
+- 前端函数或事件：`searchMatches`（computed）→ `applySearchMatch()` → `scrollIntoView` + `.search-hit` 高亮；`stepSearch()` 循环切换；正文命中时 `tasks.select()`
+- API/后端入口：无（纯前端内存匹配）
+- 后端核心文件：无
+- 数据影响：只读，不改任务、不产生 `changes`
+- 状态变化：`searchQuery`、`searchIndex`；卡片临时高亮类 `search-hit`（1.6s 后移除）
+- 关联功能：BOARD_LOAD_001、TASK_DETAIL_001
+- 风险等级：低
+- 验证方式：搜索某张卡片标题断言计数为 `1/1` 且卡片带 `search-hit`；给任务写正文后搜正文词断言详情自动打开；搜索不存在词断言 `0/0` 且不滚动。

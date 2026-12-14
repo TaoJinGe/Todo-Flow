@@ -189,6 +189,9 @@ export default {
     collapseAll: "Contraer todo",
   },
   board: {
+    searchPlaceholder: "Buscar en títulos o contenido",
+    searchPrev: "Resultado anterior",
+    searchNext: "Resultado siguiente",
     addTask: "Añadir tarea",
     emptyColumn: "Sin tareas",
     columnCount: "{n} tareas",

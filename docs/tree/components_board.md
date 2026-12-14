@@ -7,3 +7,4 @@ frontend/src/components/board/BoardColumn.vue —— 单列容器：列头（点
 frontend/src/components/board/BoardColumnMenu.vue —— 列右键/⋯ 菜单：Teleport 到 body 的 fixed 菜单，视口夹取，整套看板同一时刻只开一个（关联 FLOW_ID：BOARD_MENU_001）
 app/platform/autostart.go —— 开机自启与静默启动（--silent）；autostart_windows.go 写 HKCU Run 注册表项；autostart_other.go 为非 Windows 占位（关联 FLOW_ID：APP_STARTUP_001）
 - 列滚动提示：`markScrolling()` 忽略 Shift+滚轮，普通滚轮 500ms 后淡出（v0.2.43）
+frontend/src/components/board/BoardSearch.vue —— 看板顶部搜索条：输入关键字、显示“当前/总数”、上一条/下一条，逻辑由 BoardView 负责（关联 FLOW_ID：BOARD_SEARCH_001）

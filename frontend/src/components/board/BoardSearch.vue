@@ -1,0 +1,128 @@
+<script setup lang="ts">
+// 看板顶部搜索条：在标题与正文里查找任务，命中后跳到对应列/任务，可前后切换
+import { computed, ref } from "vue";
+import { useI18n } from "vue-i18n";
+import AppIcon from "../common/AppIcon.vue";
+
+const props = defineProps<{
+  query: string;
+  count: number;
+  index: number;
+}>();
+const emit = defineEmits<{
+  "update:query": [value: string];
+  prev: [];
+  next: [];
+  clear: [];
+}>();
+
+const { t } = useI18n();
+const input = ref<HTMLInputElement | null>(null);
+
+const hasQuery = computed(() => props.query.trim().length > 0);
+const position = computed(() => (props.count === 0 ? "0/0" : `${props.index + 1}/${props.count}`));
+
+function onInput(event: Event) {
+  emit("update:query", (event.target as HTMLInputElement).value);
+}
+
+function onKey(event: KeyboardEvent) {
+  if (event.key === "Enter") {
+    event.preventDefault();
+    if (props.count === 0) return;
+    if (event.shiftKey) emit("prev");
+    else emit("next");
+  } else if (event.key === "Escape") {
+    emit("clear");
+    input.value?.blur();
+  }
+}
+</script>
+
+<template>
+  <div class="board-search">
+    <div class="box">
+      <AppIcon name="search" :size="14" />
+      <input
+        ref="input"
+        :value="props.query"
+        type="text"
+        class="input"
+        :placeholder="t('board.searchPlaceholder')"
+        @input="onInput"
+        @keydown="onKey"
+      />
+      <button v-if="hasQuery" type="button" class="icon" :title="t('common.clear')" @click="emit('clear')">
+        <AppIcon name="x" :size="13" />
+      </button>
+    </div>
+    <template v-if="hasQuery">
+      <span class="counter">{{ position }}</span>
+      <button type="button" class="icon" :title="t('board.searchPrev')" :disabled="count === 0" @click="emit('prev')">
+        <AppIcon name="chevronLeft" :size="14" />
+      </button>
+      <button type="button" class="icon" :title="t('board.searchNext')" :disabled="count === 0" @click="emit('next')">
+        <AppIcon name="chevronRight" :size="14" />
+      </button>
+    </template>
+  </div>
+</template>
+
+<style scoped>
+.board-search {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 10px 2px;
+  flex: none;
+}
+.box {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: 260px;
+  height: 30px;
+  padding: 0 8px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--bg-elevated);
+  color: var(--text-muted);
+}
+.box:focus-within {
+  border-color: var(--accent);
+}
+.input {
+  flex: 1;
+  min-width: 0;
+  border: none;
+  outline: none;
+  box-shadow: none;
+  background: transparent;
+  padding: 0;
+  font-size: calc(12px * var(--fs-scale, 1));
+  color: var(--text);
+}
+.counter {
+  font-size: calc(11px * var(--fs-scale, 1));
+  color: var(--text-muted);
+  min-width: 34px;
+  text-align: center;
+}
+.icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 6px;
+  color: var(--text-muted);
+}
+.icon:hover:not(:disabled) {
+  background: var(--bg-hover);
+  color: var(--text);
+}
+.icon:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+</style>

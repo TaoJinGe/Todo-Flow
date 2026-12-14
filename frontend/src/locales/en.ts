@@ -189,6 +189,9 @@ export default {
     collapseAll: "Collapse all",
   },
   board: {
+    searchPlaceholder: "Search titles or content",
+    searchPrev: "Previous match",
+    searchNext: "Next match",
     addTask: "Add task",
     emptyColumn: "No tasks",
     columnCount: "{n} tasks",

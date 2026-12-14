@@ -13,6 +13,8 @@ import { addDays, todayString } from "../../utils/date";
 import { useTaskDrag } from "../../composables/useTaskDrag";
 import BoardColumn from "./BoardColumn.vue";
 import BoardColumnMenu from "./BoardColumnMenu.vue";
+import BoardSearch from "./BoardSearch.vue";
+import { stripMarks } from "../../utils/bodyDoc";
 import EmptyState from "../common/EmptyState.vue";
 import AppIcon from "../common/AppIcon.vue";
 
@@ -402,6 +404,65 @@ const visibleColumns = computed(() => {
   return sorted;
 });
 
+/* ---------- 顶部搜索：在标题与正文里定位任务 ---------- */
+
+type SearchMatch = { columnKey: string; taskId: string; field: "title" | "body" };
+
+const searchQuery = ref("");
+const searchIndex = ref(0);
+
+const searchMatches = computed<SearchMatch[]>(() => {
+  const q = searchQuery.value.trim().toLowerCase();
+  if (!q) return [];
+  const out: SearchMatch[] = [];
+  for (const column of visibleColumns.value) {
+    for (const task of column.tasks ?? []) {
+      if ((task.title || "").toLowerCase().includes(q)) {
+        out.push({ columnKey: column.key, taskId: task.id, field: "title" });
+      }
+      // 正文里带 [[tf:id]] 标记，去掉后再匹配
+      if (stripMarks(task.notes || "").toLowerCase().includes(q)) {
+        out.push({ columnKey: column.key, taskId: task.id, field: "body" });
+      }
+    }
+  }
+  return out;
+});
+
+watch(searchMatches, () => {
+  searchIndex.value = 0;
+  void applySearchMatch();
+});
+
+async function applySearchMatch() {
+  const match = searchMatches.value[searchIndex.value];
+  if (!match) return;
+  await nextTick();
+  const el = document.querySelector<HTMLElement>(`[data-task-id="${match.taskId}"]`);
+  if (!el) return;
+  // 横向滚到那一列、纵向滚到那张卡片
+  el.scrollIntoView({ block: "center", inline: "center", behavior: "smooth" });
+  el.classList.add("search-hit");
+  window.setTimeout(() => el.classList.remove("search-hit"), 1600);
+  // 命中正文时顺手打开详情，直接看到那段内容
+  if (match.field === "body") tasks.select(match.taskId);
+}
+
+function onSearchInput(value: string) {
+  searchQuery.value = value;
+}
+
+function stepSearch(delta: number) {
+  const total = searchMatches.value.length;
+  if (!total) return;
+  searchIndex.value = (searchIndex.value + delta + total) % total;
+  void applySearchMatch();
+}
+
+function clearSearch() {
+  searchQuery.value = "";
+  searchIndex.value = 0;
+}
 /* ---------- 列拖拽（指针实现：整列浮起跟手，其余列实时让位） ---------- */
 
 // 列菜单：全局只有一个，Teleport 到 body 并按视口夹取位置
@@ -680,7 +741,17 @@ async function endColumnDrag() {
 </script>
 
 <template>
-  <div class="board">
+  <div class="board-wrap">
+    <BoardSearch
+      :query="searchQuery"
+      :count="searchMatches.length"
+      :index="searchIndex"
+      @update:query="onSearchInput"
+      @prev="stepSearch(-1)"
+      @next="stepSearch(1)"
+      @clear="clearSearch"
+    />
+    <div class="board">
     <div
       ref="scroller"
       class="scroller"
@@ -758,6 +829,7 @@ async function endColumnDrag() {
         <EmptyState :title="t('task.noTasks')" :hint="t('task.noTasksHint')" />
       </div>
     </div>
+  </div>
   </div>
 </template>
 

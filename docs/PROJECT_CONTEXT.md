@@ -666,3 +666,9 @@ Todo Flow 已具备日常使用的完整功能与可复现验证记录，Windows
 - 删除清单：`hiddenLists` 状态与 localStorage 迁移、`board.hiddenColumns` 设置键与 getter、恢复按钮 `.restore-columns`、菜单项「隐藏本列」、`hideList/unhideLists`、对应 i18n（hideList/restoreColumns）。
 - 保留：空收集箱不占列（避免启动出现 `Inbox 0`），有任务时自动显示。
 - 副作用：以前被隐藏的列会重新出现；数据库里遗留的 `board.hiddenColumns` 值保留但不再读取。
+## 66. 看板顶部搜索（2026-12-14，v0.2.46）
+
+- 结构：`BoardView` 外层加 `.board-wrap`（纵向 flex），上面放 `BoardSearch.vue`，下面仍是 `.board > .scroller`。
+- 匹配：遍历 `visibleColumns` 的 `tasks`，标题与 `stripMarks(notes)` 都要查；正文命中额外 `tasks.select()` 打开详情。
+- 定位：对 `[data-task-id]` 调 `scrollIntoView({block:'center',inline:'center'})` 同时横纵滚动；加 `.search-hit` 类高亮 1.6s（该类写在全局面板 CSS 里，因为卡片样式是 scoped）。
+- 坑：改模板嵌套层级时容易漏闭合 `</div>`，`vite` 报 `Element is missing end tag` 要顺手数一下层级。

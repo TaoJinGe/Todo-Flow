@@ -189,6 +189,9 @@ export default {
     collapseAll: "すべて折りたたむ",
   },
   board: {
+    searchPlaceholder: "タイトルや本文を検索",
+    searchPrev: "前の一致",
+    searchNext: "次の一致",
     addTask: "タスクを追加",
     emptyColumn: "タスクなし",
     columnCount: "{n} 件のタスク",

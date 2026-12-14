@@ -189,6 +189,9 @@ export default {
     collapseAll: "全部收合",
   },
   board: {
+    searchPlaceholder: "搜尋標題或內容",
+    searchPrev: "上一個結果",
+    searchNext: "下一個結果",
     addTask: "新增任務",
     emptyColumn: "暫無任務",
     columnCount: "{n} 個任務",
