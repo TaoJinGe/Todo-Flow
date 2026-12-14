@@ -21,3 +21,4 @@ frontend/src/components/task/DateCalendarGrid.vue —— 月历网格：月标�
 frontend/src/components/task/DueDateChip.vue —— 可点击到期日期胶囊，列表行与看板卡片共用，点击展开统一选择器（影响改期入口）（关联 FLOW_ID：TASK_UPDATE_001）
 frontend/src/components/task/TimePickerPopover.vue —— 开始/结束时间、全天与快捷时段弹层（影响详情时间设置）
 - 卡片底部 `meta` 行按 `hasMeta` 条件渲染：无日期/优先级/标签/子任务/重复/置顶时不占高度（v0.2.47）
+- `components/list/TaskRows.vue`：列表模式的行容器，`width:100%` 铺满窗口（v0.2.48 去除 900px 限制）

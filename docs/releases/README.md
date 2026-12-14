@@ -16,6 +16,7 @@
 
 | 版本 | 发布日期 | 说明 |
 | --- | --- | --- |
+| [v0.2.48](https://github.com/TaoJinGe/todo-flow/releases/tag/v0.2.48) | 2026-12-14 | 列表模式铺满窗口 |
 | [v0.2.47](https://github.com/TaoJinGe/todo-flow/releases/tag/v0.2.47) | 2026-12-14 | 添加任务支持多行、无日期卡片去掉空白 |
 | [v0.2.46](https://github.com/TaoJinGe/todo-flow/releases/tag/v0.2.46) | 2026-12-14 | 看板顶部搜索框（标题/正文定位） |
 | [v0.2.45](https://github.com/TaoJinGe/todo-flow/releases/tag/v0.2.45) | 2026-12-14 | 移除隐藏列功能 |

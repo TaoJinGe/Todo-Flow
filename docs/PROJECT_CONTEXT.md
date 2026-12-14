@@ -678,3 +678,9 @@ Todo Flow 已具备日常使用的完整功能与可复现验证记录，Windows
 - 提交时 `draft.replace(/\n{3,}/g,"\n\n").trim()`：压掉多余空行但保留用户的分行。
 - 卡片：`DueDateChip` 没日期时是 `opacity:0` 的占位按钮（这就是"标题下空白"的根源）。改为 `v-if="... && task.dueDate"`，整行 `<footer v-if="hasMeta">`，`hasMeta` 覆盖日期/优先级/子任务/标签/重复/置顶。
 - 教训：用 `opacity:0` 隐藏但有布局的元素会留下"看不见的空洞"，要隐藏就 `v-if` 掉。
+## 68. 列表模式铺满窗口（2026-12-14，v0.2.48）
+
+- 现象：列表模式下任务列表只占左边约 900px，右侧半屏空白，滚动条卡在中间。
+- 根因：`components/list/TaskRows.vue` 的 `.rows` 写死 `max-width: 900px`。
+- 修复：改为 `width: 100%`（配合 `.view-body` 的 flex:1）。看板模式不受影响。
+- 教训：限制阅读宽度的 `max-width` 只能加在需要居中的正文类容器上，列表这种"数据表格"型区域不要限制。

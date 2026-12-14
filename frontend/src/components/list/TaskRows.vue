@@ -105,7 +105,7 @@ watch(
 <style scoped>
 .rows {
   height: 100%;
-  max-width: 900px;
+  width: 100%;
   overflow-y: auto;
 }
 .row-wrap {
