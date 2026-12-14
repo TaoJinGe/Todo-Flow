@@ -160,8 +160,15 @@ const hasLink = computed(() => parts.value.some((part) => /^https?:\/\//.test(pa
   font-size: calc(14px * var(--fs-scale, 1));
   line-height: 1.35;
   word-break: break-word;
+  /* 卡片里最多显示 6 行，超出截断并显示省略号；要读全文点开详情 */
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 6;
+  line-clamp: 6;
+  overflow: hidden;
   white-space: pre-wrap;
 }
+
 .meta {
   display: flex;
   align-items: center;

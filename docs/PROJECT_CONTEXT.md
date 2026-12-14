@@ -654,3 +654,9 @@ Todo Flow 已具备日常使用的完整功能与可复现验证记录，Windows
 - 根因：列滚动条由「hover」和「刚滚过（scrolling 类 + 900ms 定时器）」两条规则点亮。Shift+滚轮事件仍会以指针下的列为 target 冒泡，于是每列各挂一个定时器。
 - 修复：`markScrolling(event)` 忽略 `event.shiftKey`；提示时长 900ms → 500ms。
 - 教训：全局手势（如 Shift+滚轮横滚）与局部组件的手势反馈要显式区分，否则会互相误触发。
+## 64. 卡片标题 6 行截断（2026-12-14，v0.2.44）
+
+- 需求：超长标题不要把卡片撑高，超出 6 行必须点进详情看全文。
+- 实现：`TaskCard.vue` 的 `.title` 加 `display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:6; line-clamp:6; overflow:hidden`，保留 `white-space:pre-wrap` 以支持手动换行。
+- 用行数而非固定高度，保证字号设置放大后仍是 6 行；列表/详情/搜索不截断。
+- 注意：`-webkit-line-clamp` 只对 `display:-webkit-box` 生效，普通 block 上无效。

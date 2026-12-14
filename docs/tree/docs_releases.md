@@ -248,3 +248,8 @@ docs/releases/v0.2.43/README.en.md —— v0.2.43 English release notes (publish
 docs/releases/v0.2.43/README.es.md —— v0.2.43 notas de versión en español (publicadas)
 docs/releases/v0.2.43/README.zh-TW.md —— v0.2.43 繁體中文發佈說明（已發佈）
 docs/releases/v0.2.43/README.ja.md —— v0.2.43 日本語リリースノート（公開済み）
+docs/releases/v0.2.44/README.md —— v0.2.44 简体中文发布说明：卡片标题 6 行截断（已发布）
+docs/releases/v0.2.44/README.en.md —— v0.2.44 English release notes (published)
+docs/releases/v0.2.44/README.es.md —— v0.2.44 notas de versión en español (publicadas)
+docs/releases/v0.2.44/README.zh-TW.md —— v0.2.44 繁體中文發佈說明（已發佈）
+docs/releases/v0.2.44/README.ja.md —— v0.2.44 日本語リリースノート（公開済み）
