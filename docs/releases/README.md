@@ -16,6 +16,7 @@
 
 | 版本 | 发布日期 | 说明 |
 | --- | --- | --- |
+| [v0.2.63](https://github.com/TaoJinGe/todo-flow/releases/tag/v0.2.63) | 2026-12-15 | 彻底移除标签功能 |
 | [v0.2.62](https://github.com/TaoJinGe/todo-flow/releases/tag/v0.2.62) | 2026-12-15 | 详情页恢复标签编辑 |
 | [v0.2.61](https://github.com/TaoJinGe/todo-flow/releases/tag/v0.2.61) | 2026-12-15 | 查看任务不再计入高频排序 |
 | [v0.2.60](https://github.com/TaoJinGe/todo-flow/releases/tag/v0.2.60) | 2026-12-15 | 只高亮当前结果、首条按钮右移带文字 |

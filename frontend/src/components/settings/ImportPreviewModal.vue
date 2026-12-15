@@ -38,8 +38,6 @@ const errors = computed(() => (props.result.errors ?? []).filter(Boolean));
           <strong>{{ result.lists }}</strong>
         </li>
         <li>
-          <span>{{ t("task.tags") }}</span>
-          <strong>{{ result.tags }}</strong>
         </li>
         <li>
           <span>{{ t("habits.title") }}</span>
@@ -55,7 +53,6 @@ const errors = computed(() => (props.result.errors ?? []).filter(Boolean));
           t("data.previewCounts", {
             tasks: result.tasks,
             lists: result.lists,
-            tags: result.tags,
             habits: result.habits,
             logs: result.logs,
           })

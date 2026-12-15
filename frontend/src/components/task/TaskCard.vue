@@ -34,7 +34,6 @@ const hasMeta = computed(() => {
     (f.includes("date") && Boolean(props.task.dueDate)) ||
     (f.includes("priority") && props.task.priority > 0) ||
     (f.includes("subtasks") && props.task.subtaskTotal > 0) ||
-    (f.includes("tags") && (props.task.tags ?? []).length > 0) ||
     Boolean(props.task.repeatRule) ||
     Boolean(props.task.pinned)
   );
@@ -128,13 +127,6 @@ const pieces = computed<TitlePiece[]>(() => {
         <AppIcon name="check" :size="12" />
         {{ task.subtaskDone }}/{{ task.subtaskTotal }}
       </span>
-      <span
-        v-for="tag in fields.includes('tags') ? (task.tags ?? []).slice(0, 2) : []"
-        :key="tag.id"
-        class="tag"
-        :style="{ color: tag.color, borderColor: tag.color }"
-        >{{ tag.name }}</span
-      >
       <span v-if="task.repeatRule" class="meta-item"><AppIcon name="repeat" :size="12" /></span>
       <span v-if="task.pinned" class="meta-item"><AppIcon name="pin" :size="12" /></span>
     </footer>
@@ -257,14 +249,6 @@ const pieces = computed<TitlePiece[]>(() => {
 }
 .meta-item.p1 {
   color: var(--priority-low);
-}
-.tag {
-  font-size: calc(10px * var(--fs-scale, 1));
-  border: 1px solid;
-  border-radius: 4px;
-  padding: 0 4px;
-  line-height: 15px;
-  opacity: 0.9;
 }
 </style>
 <style scoped>

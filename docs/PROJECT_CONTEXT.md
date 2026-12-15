@@ -787,3 +787,11 @@ Todo Flow 已具备日常使用的完整功能与可复现验证记录，Windows
   - 点外部 / Esc 关闭（capture 阶段 `pointerdown` 监听 + `rootRef.contains` 判断）。
 - 索引纠正：`components_task.md` 里 `DetailSchedule`/`NotesEditor`/`ReminderList`/`AttachmentList`/`TagPicker` 这些已删除的文件条目一并清理，避免索引指向不存在的代码。
 - 测试注意：新建标签会写 `tags` 表，验证后必须删除该行（本次用一次性 Go 脚本 `DELETE FROM tags WHERE name=?`，脚本未提交）。
+## 83. 彻底移除标签功能（2026-12-15，v0.2.63）
+
+- 需求：用户不要标签，导入进来带的标签也一起清掉，任务本身不变。
+- 前端：卡片/列表行删掉 `.tag` 渲染与样式；`TaskDetail` 去掉 `TagEditor`；`QuickAddModal` 去掉标签解析写入；`BoardView` 去掉 `groupBy === "tag"` 分支；`ListHeader` 去掉「按标签分组」选项；`CardFieldsEditor` 只留 date/priority/subtasks；`ImportPreviewModal` 去掉标签计数；`useAppBootstrap` 不再加载 tags store。
+- 删除文件：`components/task/TagEditor.vue`、`stores/tags.ts`（v0.2.62 刚加的编辑器，随后按需求移除，避免留死代码）。
+- 后端：新增 `app/db/migrations_v5.go`（`DELETE FROM task_tags; DELETE FROM tags;` + `group_by='tag'` 回落 `section`），在 `migrate.go` 注册 v5；`app/backup/import_csv.go` 删掉 `ensureTags` 与 tagIDs 缓存；`app/settings/schema.go` 的 `appearance.cardFields` 默认去掉 `tags`。
+- 兼容：`tags` / `task_tags` 表与 `TagService`/`TagStore`、同步协议保留，避免旧客户端与服务器数据报错；UI 不再产生与展示。
+- 教训：删功能要连"一次性数据清理"一起做，并用迁移版本号保证只跑一次（单测 `TestMigrationV5PurgesTags` 覆盖）。

@@ -303,13 +303,6 @@ async function applyColumnDrop(columnKey: string, id: string) {
     await tasks.patch(id, { sectionId: columnKey === "ungrouped" ? "" : columnKey });
     return;
   }
-  if (props.groupBy === "tag") {
-    if (columnKey === "none") return;
-    const task = tasks.visibleTasks.find((item) => item.id === id);
-    if (!task) return;
-    const tagIds = Array.from(new Set([...(task.tagIds ?? []), columnKey]));
-    await tasks.update(taskInput({ id, tagIds }));
-  }
 }
 
 async function addTo(columnKey: string, title: string) {
@@ -327,9 +320,6 @@ async function addTo(columnKey: string, title: string) {
       sectionId,
     }),
   );
-  if (props.groupBy === "tag" && columnKey !== "none") {
-    await tasks.update(taskInput({ id: created.id, tagIds: [columnKey] }));
-  }
   ui.toast(t("toast.taskCreated"), "success");
 }
 

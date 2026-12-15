@@ -24,9 +24,9 @@
 - FLOW_ID：TASK_UPDATE_001
 - 功能名称：在详情面板编辑任务标题、日期、优先级、清单、象限、标签与备注
 - 入口页面：任意页面点击任务后弹出的任务详情浮窗（居中 + 遮罩）。
-- 触发点：DetailTitle 失焦/回车；DueDateChip 打开统一日期选择器；BodyEditor 输入防抖/失焦；TagEditor 增删标签（v0.2.62 起取代 TagPicker）。
-- 前端文件：`frontend/src/components/task/TaskDetail.vue`、`DetailTitle.vue`、`DueDateChip.vue`、`BodyEditor.vue`、`TagEditor.vue`、`frontend/src/stores/tasks.ts`。
-- 前端函数或事件：`saveTitle()`、`tasksStore.update()`/`patch()`、`TagEditor.apply()`/`addTag()`/`removeTag()`、`BodyEditor` 防抖保存。
+- 触发点：DetailTitle 失焦/回车；DueDateChip 打开统一日期选择器；BodyEditor 输入防抖/失焦（v0.2.63 起标签编辑随功能移除）。
+- 前端文件：`frontend/src/components/task/TaskDetail.vue`、`DetailTitle.vue`、`DueDateChip.vue`、`BodyEditor.vue`、`frontend/src/stores/tasks.ts`。
+- 前端函数或事件：`saveTitle()`、`tasksStore.update()`/`patch()`、`BodyEditor` 防抖保存。
 - API/后端入口：Wails `TaskService.Update(model.TaskInput)`。
 - 后端核心文件：`app/service/task_service.go`、`app/store/tasks_write.go`（`updateTx`）、`app/store/tasks_core.go`（`applyDueReminders`）。
 - 数据影响：写 `tasks`（title/notes/due_date/due_time/all_day/priority/list_id/quadrant_override/repeat_rule/repeat_until）、`task_tags`、`reminders`（日期或时间变化时重算相对提醒）、`changes`。

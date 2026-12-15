@@ -82,7 +82,8 @@
 
 ## TAG_CREATE_001
 - FLOW_ID：TAG_CREATE_001
-- 功能名称：在任务详情中新建标签
+- 状态：已废弃（v0.2.63 移除标签功能，替代：无；废弃原因：标签只在导入数据里出现，用户不需要，UI 与数据清理同步移除）
+- 功能名称：在任务详情中新建标签（历史）
 - 入口页面：任务详情“标签”行 → 标签选择器输入框。
 - 触发点：TagPicker 输入名称 → “添加”或回车。
 - 前端文件：`frontend/src/components/task/TagPicker.vue`、`frontend/src/stores/tags.ts`。
@@ -97,7 +98,8 @@
 
 ## TAG_ASSIGN_001
 - FLOW_ID：TAG_ASSIGN_001
-- 功能名称：给任务添加或移除标签
+- 状态：已废弃（v0.2.63 移除标签功能，替代：无；废弃原因：用户明确要求去掉标签，导入数据中的标签一并清理）
+- 功能名称：给任务添加或移除标签（历史）
 - 入口页面：任务详情“标签”行。
 - 触发点：标签选择器勾选/取消勾选；已选标签 chip 点击“×”。
 - 前端文件：`frontend/src/components/task/TagEditor.vue`（v0.2.62 起，挂在 `TaskDetail.vue` 日期行）、`frontend/src/stores/tags.ts`、`frontend/src/stores/tasks.ts`。

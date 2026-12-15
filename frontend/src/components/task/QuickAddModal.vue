@@ -3,7 +3,6 @@ import { computed, nextTick, ref, watch } from "vue";
 import { useI18n } from "vue-i18n";
 import { useTasksStore } from "../../stores/tasks";
 import { useListsStore } from "../../stores/lists";
-import { useTagsStore } from "../../stores/tags";
 import { useSettingsStore, errorText } from "../../stores/settings";
 import { useUiStore } from "../../stores/ui";
 import { platform } from "../../platform";
@@ -16,7 +15,6 @@ import AppIcon from "../common/AppIcon.vue";
 const { t } = useI18n();
 const tasks = useTasksStore();
 const lists = useListsStore();
-const tags = useTagsStore();
 const settings = useSettingsStore();
 const ui = useUiStore();
 
@@ -82,23 +80,13 @@ async function submit(keepOpen = false) {
       dueDate: dueDate.value,
       dueTime: dueTime.value,
       allDay: Boolean(dueDate.value) && !dueTime.value,
-      tagIds: parsed.value && settings.naturalLanguage ? [] : null,
     });
     const created = await tasks.create(input);
     const lead = settings.num("notifications.defaultLeadMinutes") || settings.num("tasks.defaultReminderMinutes");
     if (dueDate.value && lead > 0) {
       await tasks.addReminder(created.id, lead, "");
     }
-    if (settings.naturalLanguage && parsed.value) {
-      const extraTagIds: string[] = [];
-      for (const name of parsed.value.tags) {
-        const existing = tags.tags.find((tag) => tag.name === name);
-        if (existing) extraTagIds.push(existing.id);
-      }
-      if (extraTagIds.length > 0) {
-        await tasks.update(taskInput({ id: created.id, tagIds: [...(created.tagIds ?? []), ...extraTagIds] }));
-      }
-    }
+
     ui.toast(t("toast.taskCreated"), "success");
     if (keepOpen) {
       const keepList = listId.value;
@@ -116,7 +104,6 @@ async function submit(keepOpen = false) {
   }
 }
 
-// 标签查找使用已加载的 tags store，避免额外请求。
 function togglePriority(value: number) {
   priority.value = priority.value === value ? 0 : value;
 }
@@ -141,7 +128,6 @@ function togglePriority(value: number) {
         <AppIcon name="calendar" :size="13" />
         <span>{{ parsed.dueDate }} {{ parsed.dueTime }}</span>
         <span v-if="parsed.priority" class="p">{{ t("task.priority") }}</span>
-        <span v-for="tag in parsed.tags" :key="tag" class="tag">#{{ tag }}</span>
       </div>
       <div class="controls">
         <div class="date-group">
@@ -220,9 +206,6 @@ function togglePriority(value: number) {
 }
 .parsed .p {
   color: var(--priority-high);
-}
-.parsed .tag {
-  color: var(--text-secondary);
 }
 .controls {
   display: flex;

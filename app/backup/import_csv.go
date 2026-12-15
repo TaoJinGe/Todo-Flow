@@ -36,7 +36,6 @@ func (im *TickTickCSVImporter) Import(path string, apply bool) (ImportResult, er
 	}
 	folderIDs := map[string]string{}
 	listIDs := map[string]string{}
-	tagIDs := map[string]string{}
 	oldToNew := map[string]string{}
 	pendingParents := map[string]string{}
 	pendingChecklists := map[int][]string{} // 行号 -> 清单条目
@@ -113,9 +112,6 @@ func (im *TickTickCSVImporter) Import(path string, apply bool) (ImportResult, er
 		if statusDone(row["status"], row["is checked"]) {
 			status := model.StatusDone
 			task.Status = &status
-		}
-		if tagIDs := im.ensureTags(row["tags"], tagIDs, &result); len(tagIDs) > 0 {
-			task.TagIDs = &tagIDs
 		}
 		created, err := im.tasks.Create(task, false)
 		if err != nil {
@@ -215,33 +211,6 @@ func (im *TickTickCSVImporter) ensureSection(name, listID string, cache map[stri
 	cache[key] = created.ID
 	result.Sections++
 	return created.ID
-}
-
-// ensureTags 按逗号拆分标签名并复用/创建。
-func (im *TickTickCSVImporter) ensureTags(raw string, cache map[string]string, result *ImportResult) []string {
-	if raw == "" {
-		return nil
-	}
-	ids := []string{}
-	for _, name := range strings.Split(raw, ",") {
-		name = strings.TrimSpace(name)
-		if name == "" {
-			continue
-		}
-		id, ok := cache[name]
-		if !ok {
-			created, err := im.tags.Create(model.TagInput{Name: &name})
-			if err != nil {
-				result.Errors = append(result.Errors, err.Error())
-				continue
-			}
-			cache[name] = created.ID
-			id = created.ID
-			result.Tags++
-		}
-		ids = append(ids, id)
-	}
-	return ids
 }
 
 // createChecklistItems 把清单条目建成本任务的子任务。

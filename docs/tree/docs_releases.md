@@ -343,3 +343,8 @@ docs/releases/v0.2.62/README.en.md —— v0.2.62 English release notes (publish
 docs/releases/v0.2.62/README.es.md —— v0.2.62 notas de versión en español (publicadas)
 docs/releases/v0.2.62/README.zh-TW.md —— v0.2.62 繁體中文發佈說明（已發佈）
 docs/releases/v0.2.62/README.ja.md —— v0.2.62 日本語リリースノート（公開済み）
+docs/releases/v0.2.63/README.md —— v0.2.63 简体中文发布说明：移除标签功能（已发布）
+docs/releases/v0.2.63/README.en.md —— v0.2.63 English release notes (published)
+docs/releases/v0.2.63/README.es.md —— v0.2.63 notas de versión en español (publicadas)
+docs/releases/v0.2.63/README.zh-TW.md —— v0.2.63 繁體中文發佈說明（已發佈）
+docs/releases/v0.2.63/README.ja.md —— v0.2.63 日本語リリースノート（公開済み）

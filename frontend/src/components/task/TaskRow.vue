@@ -40,13 +40,6 @@ const fields = computed(() => settings.cardFields);
     <span v-if="fields.includes('subtasks') && task.subtaskTotal > 0" class="meta">
       <AppIcon name="check" :size="12" /> {{ task.subtaskDone }}/{{ task.subtaskTotal }}
     </span>
-    <span
-      v-for="tag in fields.includes('tags') ? (task.tags ?? []).slice(0, 2) : []"
-      :key="tag.id"
-      class="tag"
-      :style="{ color: tag.color, borderColor: tag.color }"
-      >{{ tag.name }}</span
-    >
     <span v-if="fields.includes('priority') && task.priority > 0" class="priority" :class="`p${task.priority}`">
       <AppIcon name="flag" :size="13" />
     </span>
@@ -87,13 +80,6 @@ const fields = computed(() => settings.cardFields);
   gap: 3px;
   font-size: calc(11px * var(--fs-scale, 1));
   color: var(--text-muted);
-}
-.tag {
-  font-size: calc(10px * var(--fs-scale, 1));
-  border: 1px solid;
-  border-radius: 4px;
-  padding: 0 4px;
-  line-height: 15px;
 }
 .priority.p5 {
   color: var(--priority-high);

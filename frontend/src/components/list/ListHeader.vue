@@ -68,7 +68,6 @@ function submitGroup() {
         <option value="list">{{ t("view.groupList") }}</option>
         <option value="priority">{{ t("view.groupPriority") }}</option>
         <option value="due">{{ t("view.groupDue") }}</option>
-        <option value="tag">{{ t("view.groupTag") }}</option>
       </select>
     </div>
   </header>

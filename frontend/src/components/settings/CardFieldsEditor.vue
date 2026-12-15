@@ -7,7 +7,8 @@ import SettingMulti from "./SettingMulti.vue";
 
 const { t, locale } = useI18n();
 
-const fields = ["date", "priority", "tags", "subtasks"] as const;
+// 标签功能已移除（v0.2.63），卡片字段只剩日期、优先级、子任务进度
+const fields = ["date", "priority", "subtasks"] as const;
 
 const options = computed<MultiOption[]>(() => {
   void locale.value;

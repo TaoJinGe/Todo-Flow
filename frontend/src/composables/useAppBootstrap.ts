@@ -5,7 +5,6 @@ import { platform, isWeb } from "../platform";
 import { setLocale } from "../i18n";
 import { useSettingsStore } from "../stores/settings";
 import { useListsStore } from "../stores/lists";
-import { useTagsStore } from "../stores/tags";
 import { useTasksStore } from "../stores/tasks";
 import { useUiStore } from "../stores/ui";
 import { useSyncStore } from "../stores/sync";
@@ -15,7 +14,6 @@ import type { SyncStatus } from "../types";
 export function useAppBootstrap() {
   const settings = useSettingsStore();
   const lists = useListsStore();
-  const tags = useTagsStore();
   const tasks = useTasksStore();
   const ui = useUiStore();
   const sync = useSyncStore();
@@ -49,7 +47,7 @@ export function useAppBootstrap() {
   }
 
   async function webStartup() {
-    await Promise.all([lists.load(), tags.load(), tasks.loadCounts()]);
+    await Promise.all([lists.load(), tasks.loadCounts()]);
     restoreRoute();
   }
 
@@ -67,7 +65,7 @@ export function useAppBootstrap() {
       await webStartup();
       return;
     }
-    await Promise.all([lists.load(), tags.load(), tasks.loadCounts()]);
+    await Promise.all([lists.load(), tasks.loadCounts()]);
     restoreRoute();
   }
 
@@ -104,7 +102,6 @@ export function useAppBootstrap() {
     disposers.push(
       events.on("tasks:changed", scheduleTaskRefresh),
       events.on("lists:changed", () => lists.load()),
-      events.on("tags:changed", () => tags.load()),
       events.on("settings:changed", async () => {
         await settings.load();
         applyTheme();

@@ -22,3 +22,4 @@ docs/todo/completed/006-移除今日与收集箱入口.md —— 移除「今日
 docs/todo/completed/007-精简图标与托盘唤回修复.md —— 右上角图标精简与托盘唤回修复（已完成，含根因与验证记录）
 docs/todo/completed/008-极简详情与统一日期选择器.md —— 极简任务详情与统一日期选择器（已完成，含验证记录）
 docs/todo/completed/009-详情页标签编辑.md —— 详情页标签 chip 展示、增删与新建（已完成，含验证记录）
+docs/todo/completed/010-移除标签功能.md —— 彻底移除标签：UI、导入、分组与历史数据清理（已完成，含验证记录）

@@ -17,6 +17,7 @@ var migrations = []migration{
 	{Version: 2, SQL: schemaV2ICSImports},
 	{Version: 3, SQL: schemaV3TaskSections},
 	{Version: 4, SQL: schemaV4SectionDefault},
+	{Version: 5, SQL: schemaV5PurgeTags},
 }
 
 func (d *DB) migrate() error {
