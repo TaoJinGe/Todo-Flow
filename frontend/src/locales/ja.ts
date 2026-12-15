@@ -194,6 +194,7 @@ export default {
     searchNext: "次の一致",
     searchHint: "Enter で検索",
     searchFirst: "最初の結果へ",
+    searchFirstLabel: "最初",
     addTask: "タスクを追加",
     emptyColumn: "タスクなし",
     columnCount: "{n} 件のタスク",

@@ -194,6 +194,7 @@ export default {
     searchNext: "Resultado siguiente",
     searchHint: "Pulsa Enter para buscar",
     searchFirst: "Volver al primer resultado",
+    searchFirstLabel: "Primero",
     addTask: "Añadir tarea",
     emptyColumn: "Sin tareas",
     columnCount: "{n} tareas",

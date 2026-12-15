@@ -61,14 +61,14 @@ function onKey(event: KeyboardEvent) {
     <kbd v-if="props.pending" class="hint">{{ t("board.searchHint") }}</kbd>
     <template v-else-if="hasQuery">
       <span class="counter">{{ position }}</span>
-      <button type="button" class="icon first" :title="t('board.searchFirst')" :disabled="count === 0" @click="emit('first')">
-        ‹‹
-      </button>
       <button type="button" class="icon" :title="t('board.searchPrev')" :disabled="count === 0" @click="emit('prev')">
         <AppIcon name="chevronLeft" :size="14" />
       </button>
       <button type="button" class="icon" :title="t('board.searchNext')" :disabled="count === 0" @click="emit('next')">
         <AppIcon name="chevronRight" :size="14" />
+      </button>
+      <button type="button" class="first-btn" :title="t('board.searchFirst')" :disabled="count === 0" @click="emit('first')">
+        « {{ t("board.searchFirstLabel") }}
       </button>
     </template>
   </div>
@@ -158,11 +158,27 @@ function onKey(event: KeyboardEvent) {
   background: var(--bg-hover);
   color: var(--text);
 }
-.icon.first {
-  width: 30px;
-  font-size: calc(13px * var(--fs-scale, 1));
-  font-weight: 600;
-  letter-spacing: -1px;
+/* 「回到第一条」放在翻页按钮最右侧，带文字说明 */
+.first-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 28px;
+  padding: 0 10px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--bg-elevated);
+  color: var(--text-secondary);
+  font-size: calc(12px * var(--fs-scale, 1));
+  white-space: nowrap;
+}
+.first-btn:hover:not(:disabled) {
+  background: var(--bg-hover);
+  color: var(--text);
+}
+.first-btn:disabled {
+  opacity: 0.4;
+  cursor: default;
 }
 .icon:disabled {
   opacity: 0.35;

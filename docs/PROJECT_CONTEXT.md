@@ -766,3 +766,9 @@ Todo Flow 已具备日常使用的完整功能与可复现验证记录，Windows
 - `BoardView`：删除 `.search-hit` 类的增删，改为 `markActive` 布尔 + `searchTerm = markActive ? committedQuery : ""`；点搜索框外仍把 `markActive` 置 false（黄底消失，关键字保留）。
 - 新按钮：`BoardSearch` emit `first`，`BoardView.goFirstSearch()` 把 `searchIndex` 归零后重新定位；按钮用 `‹‹` 文本，`count===0` 时禁用。
 - 提醒：正文命中的高亮还没做（正文命中目前只打开详情面板）。
+## 80. 只高亮当前结果 + 首条按钮右移（2026-12-15，v0.2.60）
+
+- 问题：v0.2.59 把 searchTerm 传给所有卡片 → 所有含关键词的卡片都黄，看不出当前定位到哪一条。
+- 修复：BoardView 增加 `searchTaskId`（= 当前 searchIndex 的 taskId），BoardColumn 只对 `task.id === searchTaskId` 的卡片传 searchTerm。
+- 按钮：`BoardSearch` 里顺序改为 `输入框 → 计数 → ‹ → › → « 第一条`，并新增 `board.searchFirstLabel` 五语言短文案；样式改为描边胶囊按钮。
+- 教训：搜索高亮要区分"全部命中"与"当前定位"，否则用户无法判断当前项。

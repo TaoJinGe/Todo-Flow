@@ -456,6 +456,11 @@ function clearHighlight() {
 }
 
 const searchTerm = computed(() => (markActive.value ? committedQuery.value.trim() : ""));
+// 只标注当前定位到的那一条任务，其它命中项等按到它时才高亮
+const searchTaskId = computed(() => {
+  if (!markActive.value) return "";
+  return searchMatches.value[searchIndex.value]?.taskId ?? "";
+});
 function markHighlight() {
   markActive.value = true;
   document.addEventListener("pointerdown", onDocPointerDown, true);
@@ -893,6 +898,7 @@ async function endColumnDrag() {
           @request-menu="openColumnMenu"
           :renaming-column="renamingKey === column.key"
           :search-term="searchTerm"
+          :search-task-id="searchTaskId"
           @rename-done="renamingKey = ''"
           @add-task="(title) => addTo(column.key, title)"
           @toggle="toggleTask(column.key, $event)"

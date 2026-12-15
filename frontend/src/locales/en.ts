@@ -194,6 +194,7 @@ export default {
     searchNext: "Next match",
     searchHint: "Press Enter to search",
     searchFirst: "Back to first match",
+    searchFirstLabel: "First",
     addTask: "Add task",
     emptyColumn: "No tasks",
     columnCount: "{n} tasks",

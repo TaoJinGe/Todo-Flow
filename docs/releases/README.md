@@ -16,6 +16,7 @@
 
 | 版本 | 发布日期 | 说明 |
 | --- | --- | --- |
+| [v0.2.60](https://github.com/TaoJinGe/todo-flow/releases/tag/v0.2.60) | 2026-12-15 | 只高亮当前结果、首条按钮右移带文字 |
 | [v0.2.59](https://github.com/TaoJinGe/todo-flow/releases/tag/v0.2.59) | 2026-12-15 | 搜索命中改为文字高亮 + 回到第一条 |
 | [v0.2.58](https://github.com/TaoJinGe/todo-flow/releases/tag/v0.2.58) | 2026-12-15 | 搜索框与列内容左缘对齐 |
 | [v0.2.57](https://github.com/TaoJinGe/todo-flow/releases/tag/v0.2.57) | 2026-12-15 | 自绘列滚动条，缝隙可拖动 |

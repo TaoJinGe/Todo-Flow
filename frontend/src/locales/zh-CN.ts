@@ -193,6 +193,7 @@ export default {
     searchNext: "下一个结果",
     searchHint: "按回车搜索",
     searchFirst: "回到第一条",
+    searchFirstLabel: "第一条",
     addTask: "添加任务",
     emptyColumn: "暂无任务",
     columnCount: "{n} 个任务",

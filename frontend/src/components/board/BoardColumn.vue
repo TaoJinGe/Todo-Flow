@@ -19,8 +19,9 @@ const props = withDefaults(
     renamingColumn?: boolean;
     children?: Record<string, import("../../types").Task[]>;
     searchTerm?: string;
+    searchTaskId?: string;
   }>(),
-  { showCount: true, showCompleted: false, draggableColumn: false, collapsed: false, sectionMode: false, listMode: false, floating: null, renamingColumn: false, searchTerm: "" },
+  { showCount: true, showCompleted: false, draggableColumn: false, collapsed: false, sectionMode: false, listMode: false, floating: null, renamingColumn: false, searchTerm: "", searchTaskId: "" },
 );
 const emit = defineEmits<{
   dragStart: [taskId: string];
@@ -354,7 +355,7 @@ function onDragStart(event: DragEvent, taskId: string) {
         <TaskCard
           :task="task"
           :preview="(props.children?.[task.id] ?? []).slice(0, 3)"
-          :search-term="props.searchTerm"
+          :search-term="task.id === props.searchTaskId ? props.searchTerm : ''"
           @toggle="emit('toggle', task.id)"
           @select="emit('select', task.id)"
           @drop-on="emit('dropOnCard', task.id)"
@@ -371,7 +372,7 @@ function onDragStart(event: DragEvent, taskId: string) {
           <div v-for="task in doneTasks" :key="task.id" class="drag-item done-item">
             <TaskCard
               :task="task"
-              :search-term="props.searchTerm"
+              :search-term="task.id === props.searchTaskId ? props.searchTerm : ''"
               @toggle="emit('toggle', task.id)"
               @select="emit('select', task.id)"
             />
