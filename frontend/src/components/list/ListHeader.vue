@@ -147,11 +147,13 @@ function submitGroup() {
 }
 .board-search-slot {
   position: absolute;
-  left: 50%;
+  /* 靠最左侧（标题行内边距），并给右侧控件留出空间 */
+  left: 0;
+  right: 320px;
   top: 50%;
-  transform: translate(-50%, -50%);
+  transform: translateY(-50%);
   display: flex;
-  justify-content: center;
-  max-width: calc(100% - 360px);
+  justify-content: flex-start;
+  min-width: 0;
 }
 </style>

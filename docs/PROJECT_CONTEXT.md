@@ -698,3 +698,10 @@ Todo Flow 已具备日常使用的完整功能与可复现验证记录，Windows
 - 搜索改回车：新增 `committedQuery`（回车才赋值）+ `submitSearch()`；`searchMatches` 只依赖 `committedQuery`，打字不再触发跳转。
 - 上一条列复位：记录 `lastColumnEl`，切下一条时对上一列的 `.col-body` 调 `scrollTo({top:0})`。
 - 高亮改为"保持式"：`hitEl` 保存当前命中卡片，切下一条/清空时才移除类；CSS 用 3px 描边 + 6px 光晕 + 背景色 + 0.7s 脉冲动画。
+## 71. 设置搜索定位高亮 + 搜索框左置 + 光标修复（2026-12-15，v0.2.51）
+
+- 静默启动入口：`SettingsGeneral.vue` 在「开机自动启动」下方也放 `general.startupSilent`（同一设置键，两页同时可开关）。
+- 设置搜索：`SettingRow` 增加 `:data-setting-key`；`SettingsSearch` 的 `choose(section, key)` 把 key 一起 emit；`SettingsPanel.navigate(target, key)` 先 `ui.openSettings(target)`，`nextTick + setTimeout(60)` 后 `scrollIntoView({block:'center'})` 并加 `.setting-flash`，同时挂一次 `pointerdown` 捕获监听取消高亮 + 5s 兜底定时器。
+- `.setting-flash` 必须放全局 CSS（`styles/base.css`），因为 `SettingRow` 的样式是 scoped。
+- 看板搜索框：`.board-search-slot` 由 `left:50% + translate(-50%,-50%)` 改为 `left:0; right:320px; translateY(-50%)`，靠左并给右侧控件留位。
+- 搜索光标：输入字号 14px、`line-height:22px`、`caret-color: var(--accent)`、`padding:0 2px`，`input:focus::placeholder { color: transparent }` 解决光标压在灰色占位文字上。

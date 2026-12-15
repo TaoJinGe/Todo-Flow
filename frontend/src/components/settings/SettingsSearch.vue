@@ -13,7 +13,7 @@ interface SearchHit {
   section: SectionKey;
 }
 
-const emit = defineEmits<{ navigate: [section: SectionKey] }>();
+const emit = defineEmits<{ navigate: [section: SectionKey, key: string] }>();
 
 const { t, locale } = useI18n();
 const { labels } = useSettingText();
@@ -62,15 +62,15 @@ function moveActive(step: number) {
   active.value = (active.value + step + hits.value.length) % hits.value.length;
 }
 
-function choose(section: SectionKey) {
+function choose(section: SectionKey, key = "") {
   query.value = "";
   focused.value = false;
-  emit("navigate", section);
+  emit("navigate", section, key);
 }
 
 function submit() {
   const hit = hits.value[active.value] ?? hits.value[0];
-  if (hit) choose(hit.section);
+  if (hit) choose(hit.section, hit.key);
 }
 
 function clear() {
@@ -111,7 +111,7 @@ function onFocusOut(event: FocusEvent) {
         type="button"
         class="result"
         :class="{ active: index === active }"
-        @click="choose(hit.section)"
+        @click="choose(hit.section, hit.key)"
         @mouseenter="active = index"
       >
         <span class="result-label">

@@ -33,7 +33,7 @@ const restart = computed(() => (props.settingKey ? restartForKey(settings.schema
 </script>
 
 <template>
-  <div class="setting-row" :class="{ stacked }">
+  <div class="setting-row" :class="{ stacked }" :data-setting-key="settingKey">
     <div class="meta">
       <div class="label-line">
         <span class="label">{{ text }}</span>

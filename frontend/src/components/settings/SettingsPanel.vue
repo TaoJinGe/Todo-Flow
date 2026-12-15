@@ -1,6 +1,6 @@
 <script setup lang="ts">
 // 设置内容面板：左侧分类导航 + 右侧分区内容（原 /settings 页面里抽出来的部分）
-import { computed } from "vue";
+import { computed, nextTick, ref } from "vue";
 import type { Component } from "vue";
 import { useI18n } from "vue-i18n";
 import AppIcon from "../common/AppIcon.vue";
@@ -56,9 +56,38 @@ const section = computed<SectionKey>(() => {
 
 const currentView = computed(() => VIEWS[section.value]);
 
-function navigate(target: string) {
+// 设置搜索跳转：切到分类后把那一行滚到可视区并闪一下高亮
+const flashKey = ref("");
+let flashTimer: ReturnType<typeof setTimeout> | null = null;
+let flashEl: HTMLElement | null = null;
+
+function clearFlash() {
+  if (flashEl) flashEl.classList.remove("setting-flash");
+  flashEl = null;
+  if (flashTimer) clearTimeout(flashTimer);
+  flashTimer = null;
+  flashKey.value = "";
+}
+
+function applyFlash() {
+  const key = flashKey.value;
+  if (!key) return;
+  const el = document.querySelector<HTMLElement>(`.settings-window .setting-row[data-setting-key="${key}"]`);
+  if (!el) return;
+  el.scrollIntoView({ block: "center", behavior: "smooth" });
+  flashEl = el;
+  el.classList.add("setting-flash");
+  // 点任何地方就取消高亮
+  document.addEventListener("pointerdown", clearFlash, { capture: true, once: true });
+  flashTimer = setTimeout(clearFlash, 5000);
+}
+
+function navigate(target: string, key = "") {
   if (!isSection(target)) return;
+  clearFlash();
   ui.openSettings(target);
+  flashKey.value = key;
+  if (key) void nextTick().then(() => window.setTimeout(applyFlash, 60));
 }
 </script>
 

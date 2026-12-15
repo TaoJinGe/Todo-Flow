@@ -104,9 +104,16 @@ function onKey(event: KeyboardEvent) {
   outline: none;
   box-shadow: none;
   background: transparent;
-  padding: 0;
-  font-size: calc(13px * var(--fs-scale, 1));
+  /* 与左侧图标留一点距离，光标不再压在占位文字上 */
+  padding: 0 2px;
+  font-size: calc(14px * var(--fs-scale, 1));
+  line-height: 22px;
   color: var(--text);
+  caret-color: var(--accent);
+}
+/* 聚焦后隐藏占位提示：光标和灰字不再重叠 */
+.input:focus::placeholder {
+  color: transparent;
 }
 .counter {
   font-size: calc(12px * var(--fs-scale, 1));

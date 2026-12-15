@@ -64,6 +64,10 @@ const autostartLabel = computed(() => {
     <SettingRow v-if="isDesktop" setting-key="general.startAtLogin">
       <SettingToggle setting-key="general.startAtLogin" />
     </SettingRow>
+    <!-- 静默启动紧跟自启，便于在常规页直接找到（与启动方式页同一个设置项） -->
+    <SettingRow v-if="isDesktop" setting-key="general.startupSilent">
+      <SettingToggle setting-key="general.startupSilent" />
+    </SettingRow>
     <SettingRow v-if="isDesktop" :label="t('settings.autostartState')" :description="info?.autostartPath || infoError">
       <span class="state" :class="{ on: info?.autostart }">{{ autostartLabel }}</span>
       <button class="icon-btn" type="button" :title="t('settings.actions.refresh')" @click="refreshInfo">
