@@ -715,3 +715,11 @@ Todo Flow 已具备日常使用的完整功能与可复现验证记录，Windows
   - `scroller` 上捕获 `pointerdown` → `onColumnPointerDownCapture()`（编辑/加任务/勾选/加分组/点空白都会触发）；
   - 两者都调用 `resetOtherColumnScroll(keep)`，把 keep 之外所有 `.col-body.scrollTop` 归零。
 - 坑：给 `.col-body` 插测试占位 div 时默认 `flex-shrink:1` 会被压缩到不产生滚动，必须 `flex: 0 0 auto` 才能造出可滚动高度。
+## 73. 安装程序必须用 ShellExecute 提权启动（2026-12-15，v0.2.53）
+
+- 现象：应用内点「安装」，确认后安装界面根本不出现（用户以为软件自己关了）。
+- 根因：NSIS 安装包清单要求提升权限（写 Program Files）。Go 的 `exec.Command` 走 `CreateProcess`，直接失败并返回 `ERROR_ELEVATION_REQUIRED (740)`；此前又叠加了 `HideWindow: true`（就算能启动也会隐藏窗口）。
+- 修复：`app/update/launch_windows.go` 改为 `shell32!ShellExecuteW(verb="runas", ..., SW_SHOWNORMAL)`，返回值 `<=32` 视为失败。UAC 确认后向导正常出现。
+- 验证技巧：临时 `go test ./app/update -run TestManualLaunchInstaller` 配 `TF_INSTALLER` 启动安装包，再用 PowerShell 查子进程 `MainWindowTitle`/`MainWindowHandle` 判断窗口是否真的可见。
+- 副作用：以管理员身份启动的安装进程，非提权的 shell 无法 `taskkill`，会占住 `bin/*-installer.exe`，导致 `makensis` 报 "Can't open output file"。给 `project.nsi` 加了 `ARG_OUT_FILE` 覆盖输出路径来绕开。
+- 安装包位置：`<dataDir>/updates/*.exe`；`CleanInstallers(dataDir)` 在启动时删除遗留安装包，UI 显示完整路径并提供「打开所在文件夹」。

@@ -177,6 +177,7 @@ export default {
     notChecked: "Updates not checked yet", checkFailed: "Could not check for updates: {message}",
     downloadFailed: "Download failed: {message}", installFailed: "Install failed: {message}",
     downloading: "Downloading update…", ready: "Update downloaded: {name}",
+    openFolder: "Open containing folder",
     publishedAt: "Published {date}", noNotes: "This release has no notes",
     signatureAvailable: "Update signing key is configured",
     signatureUnavailable: "No signing key configured; only SHA256 integrity is verified",

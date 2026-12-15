@@ -5,28 +5,44 @@ package update
 
 import (
 	"fmt"
-	"os/exec"
 	"syscall"
+	"unsafe"
 )
 
-// detachedProcess 让子进程完全脱离当前进程，父进程退出后它照常运行。
-const detachedProcess = 0x00000008
+var (
+	shell32            = syscall.NewLazyDLL("shell32.dll")
+	procShellExecuteW  = shell32.NewProc("ShellExecuteW")
+	swShowNormal       = 1
+	errorSuccessCutoff = 32 // ShellExecute 返回值 <= 32 表示失败
+)
 
-// LaunchInstaller 启动安装包，并让它脱离本进程。
+// LaunchInstaller 用 ShellExecute 以管理员权限启动安装包。
 //
-// 覆盖安装时安装程序要替换 todoflow.exe，而本进程正占用它；因此调用方
-// （UpdateService.Install）在启动后立刻退出，安装程序内部也会先 taskkill
-// 掉残留实例再复制文件，两边一起保证不会卡在"文件被占用"。
+// 安装包是 NSIS 生成的、清单要求提升权限（要写入 Program Files），
+// 普通 CreateProcess 会直接失败（ERROR_ELEVATION_REQUIRED 740），
+// 所以这里走 "runas"——系统会弹 UAC，用户确认后安装界面才会出现。
 func LaunchInstaller(path string) error {
 	if path == "" {
 		return fmt.Errorf("安装包路径为空")
 	}
-	cmd := exec.Command(path)
-	cmd.SysProcAttr = &syscall.SysProcAttr{HideWindow: true, CreationFlags: detachedProcess}
-	if err := cmd.Start(); err != nil {
-		return fmt.Errorf("无法启动安装程序: %w", err)
+	verb, err := syscall.UTF16PtrFromString("runas")
+	if err != nil {
+		return err
 	}
-	// 不让 Go 在父进程退出时等待/回收这个子进程
-	_ = cmd.Process.Release()
+	file, err := syscall.UTF16PtrFromString(path)
+	if err != nil {
+		return err
+	}
+	ret, _, callErr := procShellExecuteW.Call(
+		0,
+		uintptr(unsafe.Pointer(verb)),
+		uintptr(unsafe.Pointer(file)),
+		0,
+		0,
+		uintptr(swShowNormal),
+	)
+	if ret <= uintptr(errorSuccessCutoff) {
+		return fmt.Errorf("无法启动安装程序: %v (code %d)", callErr, ret)
+	}
 	return nil
 }

@@ -184,6 +184,7 @@ export default {
     checkFailed: "No se pudieron buscar actualizaciones: {message}",
     downloadFailed: "Error de descarga: {message}", installFailed: "Error de instalación: {message}",
     downloading: "Descargando la actualización…", ready: "Actualización descargada: {name}",
+    openFolder: "Abrir carpeta",
     publishedAt: "Publicada el {date}", noNotes: "Esta versión no incluye notas",
     signatureAvailable: "La clave de firma de actualizaciones está configurada",
     signatureUnavailable: "No hay clave de firma; solo se verifica la integridad SHA256",

@@ -13,7 +13,7 @@ const props = defineProps<{
   installedPath: string;
 }>();
 
-const emit = defineEmits<{ download: []; install: []; openRelease: [] }>();
+const emit = defineEmits<{ download: []; install: []; openRelease: []; openFolder: [] }>();
 
 const { t, locale } = useI18n();
 </script>
@@ -32,9 +32,15 @@ const { t, locale } = useI18n();
       <div class="bar"><span :style="{ width: `${props.progress.percent}%` }" /></div>
       <span class="percent">{{ t("update.downloadProgress", { percent: props.progress.percent }) }}</span>
     </div>
-    <p v-if="props.installedPath" class="ready">
-      {{ t("update.ready", { name: fileName(props.installedPath) }) }}
-    </p>
+    <div v-if="props.installedPath" class="ready">
+      <p>{{ t("update.ready", { name: fileName(props.installedPath) }) }}</p>
+      <!-- 明确告诉用户安装包存在哪里，避免"下载完了找不到文件" -->
+      <p class="path" :title="props.installedPath">{{ props.installedPath }}</p>
+      <button type="button" class="btn-ghost act small" @click="emit('openFolder')">
+        <AppIcon name="folder" :size="12" />
+        {{ t("update.openFolder") }}
+      </button>
+    </div>
     <div class="release-actions">
       <button type="button" class="btn-ghost act" :disabled="props.downloading" @click="emit('download')">
         {{ props.downloading ? t("update.downloading") : t("update.download") }}
@@ -109,6 +115,17 @@ const { t, locale } = useI18n();
   font-size: calc(11px * var(--fs-scale, 1));
   color: var(--text-muted);
   white-space: nowrap;
+}
+.path {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: calc(11px * var(--fs-scale, 1));
+  color: var(--text-muted);
+  word-break: break-all;
+  margin: 2px 0 6px;
+}
+.act.small {
+  height: 26px;
+  font-size: calc(12px * var(--fs-scale, 1));
 }
 .ready {
   margin: 6px 0;

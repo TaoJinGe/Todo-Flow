@@ -71,7 +71,11 @@ Page custom tfDirPageCreate tfDirPageLeave
 !include "install_dir_page.nsh"
 
 Name "${INFO_PRODUCTNAME}"
+!ifdef ARG_OUT_FILE
+OutFile "${ARG_OUT_FILE}"
+!else
 OutFile "..\..\..\bin\${INFO_PROJECTNAME}-${ARCH}-installer.exe"
+!endif
 
 !if "${WAILS_INSTALL_SCOPE}" == "user"
     InstallDir "$LOCALAPPDATA\${INSTALL_RELPATH}"

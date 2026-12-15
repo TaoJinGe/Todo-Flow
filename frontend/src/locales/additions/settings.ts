@@ -212,6 +212,7 @@ export default {
     installFailed: "安装失败：{message}",
     downloading: "正在下载更新…",
     ready: "更新包已下载：{name}",
+  openFolder: "打开所在文件夹",
     publishedAt: "发布于 {date}",
     noNotes: "该版本没有提供更新说明",
     signatureAvailable: "已配置更新签名公钥",

@@ -29,6 +29,8 @@ type UpdateService struct {
 
 // NewUpdateService 创建更新服务。
 func NewUpdateService(version, dataDir string, settings *store.SettingsStore, hub *core.Hub, desktop *platform.Desktop) *UpdateService {
+	// 启动时清掉上一次安装遗留的安装包（安装完成后再也不会堆在 updates 目录里）
+	update.CleanInstallers(dataDir)
 	return &UpdateService{
 		checker:  update.NewChecker(version),
 		settings: settings,

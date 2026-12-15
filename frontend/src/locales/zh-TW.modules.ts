@@ -175,6 +175,7 @@ export default {
     checkFailed: "檢查更新失敗：{message}", downloadFailed: "下載失敗：{message}",
     installFailed: "安裝失敗：{message}", downloading: "正在下載更新…",
     ready: "更新包已下載：{name}", publishedAt: "發佈於 {date}",
+    openFolder: "開啟所在資料夾",
     noNotes: "該版本沒有提供更新說明",
     signatureAvailable: "已設定更新簽章公開金鑰",
     signatureUnavailable: "未設定更新簽章公開金鑰，僅驗證 SHA256 完整性",

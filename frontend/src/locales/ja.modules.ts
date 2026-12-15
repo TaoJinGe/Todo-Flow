@@ -180,6 +180,7 @@ export default {
     checkFailed: "更新の確認に失敗しました：{message}", downloadFailed: "ダウンロードに失敗しました：{message}",
     installFailed: "インストールに失敗しました：{message}", downloading: "更新をダウンロードしています…",
     ready: "更新パッケージをダウンロードしました：{name}", publishedAt: "{date} 公開",
+    openFolder: "フォルダーを開く",
     noNotes: "このバージョンの更新情報はありません",
     signatureAvailable: "更新署名の公開鍵が設定されています",
     signatureUnavailable: "更新署名の公開鍵が未設定のため、SHA256 の整合性のみ検証します",

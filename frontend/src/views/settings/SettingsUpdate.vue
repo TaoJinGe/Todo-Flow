@@ -82,19 +82,23 @@ async function download() {
   }
 }
 
+// 直接拉起安装程序：不再弹二次确认，安装程序自己会关闭本应用后覆盖安装
 async function install() {
   if (!installedPath.value) return;
-  const ok = await ui.askConfirm({
-    title: t("update.install"),
-    message: t("update.installConfirm"),
-    confirmText: t("common.confirm"),
-    cancelText: t("common.cancel"),
-    danger: true,
-  });
-  if (!ok) return;
   try {
     await platform.update.install(installedPath.value);
     ui.toast(t("update.installStarted"), "success");
+  } catch (err) {
+    ui.toast(t("update.installFailed", { message: errorText(err) }), "error", 5200);
+  }
+}
+
+// 打开安装包所在文件夹（更新目录位于应用数据目录下的 updates）
+async function openFolder() {
+  if (!installedPath.value) return;
+  const dir = installedPath.value.replace(/[\\/][^\\/]+$/, "");
+  try {
+    await platform.desktop.openPath(dir);
   } catch (err) {
     ui.toast(t("update.installFailed", { message: errorText(err) }), "error", 5200);
   }
@@ -145,6 +149,7 @@ async function openReleasePage() {
       :installed-path="installedPath"
       @download="download"
       @install="install"
+      @open-folder="openFolder"
       @open-release="openReleasePage"
     />
 

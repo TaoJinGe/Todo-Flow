@@ -264,3 +264,27 @@ func trustedUpdateURL(raw string) bool {
 	}
 	return allowed[host]
 }
+
+// CleanInstallers 删除 updates 目录里遗留的安装包（安装完成后残留的 exe/msi）。
+// 应用启动时调用一次：此时不可能有正在进行的安装，删掉最安全。
+func CleanInstallers(dataDir string) int {
+	dir := filepath.Join(dataDir, "updates")
+	entries, err := os.ReadDir(dir)
+	if err != nil {
+		return 0
+	}
+	removed := 0
+	for _, entry := range entries {
+		if entry.IsDir() {
+			continue
+		}
+		ext := strings.ToLower(filepath.Ext(entry.Name()))
+		if ext != ".exe" && ext != ".msi" {
+			continue
+		}
+		if err := os.Remove(filepath.Join(dir, entry.Name())); err == nil {
+			removed++
+		}
+	}
+	return removed
+}
