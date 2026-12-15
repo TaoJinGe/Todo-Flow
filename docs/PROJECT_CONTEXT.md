@@ -723,3 +723,13 @@ Todo Flow 已具备日常使用的完整功能与可复现验证记录，Windows
 - 验证技巧：临时 `go test ./app/update -run TestManualLaunchInstaller` 配 `TF_INSTALLER` 启动安装包，再用 PowerShell 查子进程 `MainWindowTitle`/`MainWindowHandle` 判断窗口是否真的可见。
 - 副作用：以管理员身份启动的安装进程，非提权的 shell 无法 `taskkill`，会占住 `bin/*-installer.exe`，导致 `makensis` 报 "Can't open output file"。给 `project.nsi` 加了 `ARG_OUT_FILE` 覆盖输出路径来绕开。
 - 安装包位置：`<dataDir>/updates/*.exe`；`CleanInstallers(dataDir)` 在启动时删除遗留安装包，UI 显示完整路径并提供「打开所在文件夹」。
+## 74. 默认安装目录优先 D 盘（2026-12-15，v0.2.54）
+
+- 需求：默认装 D 盘；用户想装 C 盘自己在向导里「浏览」选；只有 C 盘的机器自动回退 C。
+- 实现（`build/windows/nsis/project.nsi` 的 `.onInit`）：
+  1. 先读 `HKLM ...\Uninstall\<key> InstallLocation`，已安装过就沿用旧目录（升级不迁移）；
+  2. 否则 `$INSTDIR` 兜底为 `$PROGRAMFILES32\${INFO_PRODUCTNAME}`；
+  3. 再用 `System::Call 'kernel32::GetDriveTypeW(w "D:\\") i .R2'`，仅当 `$R2 == 3`（固定磁盘）时把 `$INSTDIR` 改成 `D:\Program Files (x86)\...`。
+- 为什么不用 `IfFileExists "D:\*.*"`：空的 D 盘/未格式化会误判；`GetDriveType` 返回 1=无根目录、2=可移动、3=固定、5=光驱，语义明确。
+- 验证：本机 D 是空光驱（type=5）→ 静默安装落在 `C:\Program Files (x86)\Todo Flow`；把判定盘符临时改成 C、目标改成 `C:\Temp\tfD\Todo Flow` 重新打包后静默安装 → 注册表记录该路径，证明分支可执行。
+- 坑：`subst D:` 在 D 已是光驱盘符时会报 "Invalid parameter - D:"，不能用它伪造 D 盘做测试。

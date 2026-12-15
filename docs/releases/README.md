@@ -16,6 +16,7 @@
 
 | 版本 | 发布日期 | 说明 |
 | --- | --- | --- |
+| [v0.2.54](https://github.com/TaoJinGe/todo-flow/releases/tag/v0.2.54) | 2026-12-15 | 默认安装目录改为 D 盘（无 D 回退 C） |
 | [v0.2.53](https://github.com/TaoJinGe/todo-flow/releases/tag/v0.2.53) | 2026-12-15 | 修复安装程序无法启动（UAC）与安装包清理 |
 | [v0.2.52](https://github.com/TaoJinGe/todo-flow/releases/tag/v0.2.52) | 2026-12-15 | 回车提示、点按取消高亮、单列滚动规则 |
 | [v0.2.51](https://github.com/TaoJinGe/todo-flow/releases/tag/v0.2.51) | 2026-12-15 | 设置搜索定位高亮、搜索框靠左、光标修复 |

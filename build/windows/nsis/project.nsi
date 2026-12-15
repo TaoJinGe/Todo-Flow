@@ -100,6 +100,17 @@ Function .onInit
     ${AndIf} ${FileExists} "$0\uninstall.exe"
         StrCpy $INSTDIR "$0"
     ${EndIf}
+    # 首次安装：优先装到 D 盘（D:\Program Files (x86)\...）；没有 D 盘则保持 C 盘默认目录
+    ${If} $INSTDIR == ""
+        StrCpy $INSTDIR "$PROGRAMFILES32\${INFO_PRODUCTNAME}"
+    ${EndIf}
+    ${If} $0 == ""
+        # 判定 D 盘是否为可写的数据盘（3 = 固定磁盘）。光驱/无介质盘返回 5/1，不采用
+        System::Call 'kernel32::GetDriveTypeW(w "D:\\") i .R2'
+        ${If} $R2 == 3
+            StrCpy $INSTDIR "D:\Program Files (x86)\${INFO_PRODUCTNAME}"
+        ${EndIf}
+    ${EndIf}
 
     !insertmacro wails.checkArchitecture
 FunctionEnd
