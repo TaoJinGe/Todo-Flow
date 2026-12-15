@@ -323,3 +323,8 @@ docs/releases/v0.2.58/README.en.md —— v0.2.58 English release notes (publish
 docs/releases/v0.2.58/README.es.md —— v0.2.58 notas de versión en español (publicadas)
 docs/releases/v0.2.58/README.zh-TW.md —— v0.2.58 繁體中文發佈說明（已發佈）
 docs/releases/v0.2.58/README.ja.md —— v0.2.58 日本語リリースノート（公開済み）
+docs/releases/v0.2.59/README.md —— v0.2.59 简体中文发布说明：文字高亮与回到第一条（已发布）
+docs/releases/v0.2.59/README.en.md —— v0.2.59 English release notes (published)
+docs/releases/v0.2.59/README.es.md —— v0.2.59 notas de versión en español (publicadas)
+docs/releases/v0.2.59/README.zh-TW.md —— v0.2.59 繁體中文發佈說明（已發佈）
+docs/releases/v0.2.59/README.ja.md —— v0.2.59 日本語リリースノート（公開済み）

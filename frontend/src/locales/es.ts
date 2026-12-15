@@ -193,6 +193,7 @@ export default {
     searchPrev: "Resultado anterior",
     searchNext: "Resultado siguiente",
     searchHint: "Pulsa Enter para buscar",
+    searchFirst: "Volver al primer resultado",
     addTask: "Añadir tarea",
     emptyColumn: "Sin tareas",
     columnCount: "{n} tareas",

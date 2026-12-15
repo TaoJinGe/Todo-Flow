@@ -16,6 +16,7 @@ const emit = defineEmits<{
   next: [];
   clear: [];
   submit: [];
+  first: [];
 }>();
 
 const { t } = useI18n();
@@ -60,6 +61,9 @@ function onKey(event: KeyboardEvent) {
     <kbd v-if="props.pending" class="hint">{{ t("board.searchHint") }}</kbd>
     <template v-else-if="hasQuery">
       <span class="counter">{{ position }}</span>
+      <button type="button" class="icon first" :title="t('board.searchFirst')" :disabled="count === 0" @click="emit('first')">
+        ‹‹
+      </button>
       <button type="button" class="icon" :title="t('board.searchPrev')" :disabled="count === 0" @click="emit('prev')">
         <AppIcon name="chevronLeft" :size="14" />
       </button>
@@ -153,6 +157,12 @@ function onKey(event: KeyboardEvent) {
 .icon:hover:not(:disabled) {
   background: var(--bg-hover);
   color: var(--text);
+}
+.icon.first {
+  width: 30px;
+  font-size: calc(13px * var(--fs-scale, 1));
+  font-weight: 600;
+  letter-spacing: -1px;
 }
 .icon:disabled {
   opacity: 0.35;

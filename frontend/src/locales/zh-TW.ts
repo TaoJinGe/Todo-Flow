@@ -193,6 +193,7 @@ export default {
     searchPrev: "上一個結果",
     searchNext: "下一個結果",
     searchHint: "按 Enter 搜尋",
+    searchFirst: "回到第一條",
     addTask: "新增任務",
     emptyColumn: "暫無任務",
     columnCount: "{n} 個任務",

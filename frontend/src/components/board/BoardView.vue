@@ -435,10 +435,10 @@ const searchMatches = computed<SearchMatch[]>(() => {
   return out;
 });
 
-// 当前高亮的卡片 / 上一次定位到的列，切下一条时把上一条的列滚回顶部
-let hitEl: HTMLElement | null = null;
+// 搜索高亮：只在命中的文字上加浅黄底（不再给整张卡片描边）
+const markActive = ref(false);
+// 上一次定位到的列，切下一条时把上一条的列滚回顶部
 let lastColumnEl: HTMLElement | null = null;
-
 function columnOf(el: HTMLElement): HTMLElement | null {
   return el.closest<HTMLElement>(".column");
 }
@@ -451,15 +451,13 @@ function onDocPointerDown(event: PointerEvent) {
 }
 
 function clearHighlight() {
-  if (hitEl) hitEl.classList.remove("search-hit");
-  hitEl = null;
+  markActive.value = false;
   document.removeEventListener("pointerdown", onDocPointerDown, true);
 }
 
-function markHighlight(el: HTMLElement) {
-  clearHighlight();
-  hitEl = el;
-  el.classList.add("search-hit");
+const searchTerm = computed(() => (markActive.value ? committedQuery.value.trim() : ""));
+function markHighlight() {
+  markActive.value = true;
   document.addEventListener("pointerdown", onDocPointerDown, true);
 }
 
@@ -504,7 +502,7 @@ async function applySearchMatch() {
     if (body) body.scrollTop = 0;
   }
   lastColumnEl = column;
-  markHighlight(el);
+  markHighlight();
   // 横向滚到那一列、纵向滚到那张卡片
   el.scrollIntoView({ block: "center", inline: "center", behavior: "smooth" });
   // 命中正文时顺手打开详情，直接看到那段内容
@@ -539,6 +537,13 @@ const searchPending = computed(() => {
   const typed = searchQuery.value.trim();
   return typed.length > 0 && typed !== committedQuery.value.trim();
 });
+
+// 回到第一条结果
+function goFirstSearch() {
+  if (!searchMatches.value.length) return;
+  searchIndex.value = 0;
+  void applySearchMatch();
+}
 
 function stepSearch(delta: number) {
   const total = searchMatches.value.length;
@@ -843,6 +848,7 @@ async function endColumnDrag() {
       @update:query="onSearchInput"
       @prev="stepSearch(-1)"
       @next="stepSearch(1)"
+      @first="goFirstSearch"
       @clear="clearSearch"
       @submit="submitSearch"
     />
@@ -886,6 +892,7 @@ async function endColumnDrag() {
           @clear-section="clearSection"
           @request-menu="openColumnMenu"
           :renaming-column="renamingKey === column.key"
+          :search-term="searchTerm"
           @rename-done="renamingKey = ''"
           @add-task="(title) => addTo(column.key, title)"
           @toggle="toggleTask(column.key, $event)"

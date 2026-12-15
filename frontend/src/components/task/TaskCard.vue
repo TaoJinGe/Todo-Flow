@@ -9,7 +9,7 @@ import DueDateChip from "./DueDateChip.vue";
 import AppIcon from "../common/AppIcon.vue";
 import { useTaskMenu } from "../../composables/useTaskMenu";
 
-const props = withDefaults(defineProps<{ task: Task; selected?: boolean; preview?: Task[] }>(), { preview: () => [] });
+const props = withDefaults(defineProps<{ task: Task; selected?: boolean; preview?: Task[]; searchTerm?: string }>(), { preview: () => [], searchTerm: "" });
 const emit = defineEmits<{ toggle: []; select: []; dropOn: [] }>();
 
 const { t } = useI18n();
@@ -42,6 +42,39 @@ const hasMeta = computed(() => {
 
 const parts = computed(() => props.task.title.split(/(https?:\/\/[^\s]+)/g).filter(Boolean));
 const hasLink = computed(() => parts.value.some((part) => /^https?:\/\//.test(part)));
+
+// 搜索命中时只把命中的那几个字标记出来（浅黄色底），不改整张卡片的样式
+interface TitlePiece {
+  text: string;
+  hit: boolean;
+  link: boolean;
+}
+
+const pieces = computed<TitlePiece[]>(() => {
+  const term = (props.searchTerm ?? "").trim();
+  const out: TitlePiece[] = [];
+  for (const part of parts.value) {
+    const link = /^https?:\/\//.test(part);
+    if (!term) {
+      out.push({ text: part, hit: false, link });
+      continue;
+    }
+    const haystack = part.toLowerCase();
+    const needle = term.toLowerCase();
+    let cursor = 0;
+    while (cursor < part.length) {
+      const index = haystack.indexOf(needle, cursor);
+      if (index < 0) {
+        out.push({ text: part.slice(cursor), hit: false, link });
+        break;
+      }
+      if (index > cursor) out.push({ text: part.slice(cursor, index), hit: false, link });
+      out.push({ text: part.slice(index, index + needle.length), hit: true, link });
+      cursor = index + needle.length;
+    }
+  }
+  return out;
+});
 </script>
 
 <template>
@@ -63,16 +96,19 @@ const hasLink = computed(() => parts.value.some((part) => /^https?:\/\//.test(pa
     <div class="head">
       <TaskCheckbox :done="done" :title="t('task.complete')" @toggle="emit('toggle')" />
       <p class="title">
-        <template v-for="(part, index) in parts" :key="index">
+        <template v-for="(part, index) in pieces" :key="index">
           <a
-            v-if="hasLink && /^https?:\/\//.test(part)"
-            :href="part"
+            v-if="part.link"
+            :href="part.text"
             target="_blank"
             rel="noopener noreferrer"
             @click.stop
-            >{{ part }}</a
-          >
-          <template v-else>{{ part }}</template>
+            >
+            <mark v-if="part.hit" class="search-mark">{{ part.text }}</mark>
+            <template v-else>{{ part.text }}</template>
+          </a>
+          <mark v-else-if="part.hit" class="search-mark">{{ part.text }}</mark>
+          <template v-else>{{ part.text }}</template>
         </template>
       </p>
     </div>
@@ -157,6 +193,20 @@ const hasLink = computed(() => parts.value.some((part) => /^https?:\/\//.test(pa
 }
 .card.selected {
   border-color: var(--accent);
+}
+/* 搜索命中的文字：浅黄色底，只标命中片段 */
+.search-mark {
+  background: rgba(255, 214, 10, 0.42);
+  color: inherit;
+  border-radius: 3px;
+  padding: 0 1px;
+}
+/* 深色主题下用更亮的黄，保证对比度 */
+@media (prefers-color-scheme: dark) {
+  .search-mark {
+    background: rgba(255, 214, 10, 0.55);
+    color: #1f1f1f;
+  }
 }
 .card.done .title {
   text-decoration: line-through;

@@ -759,3 +759,10 @@ Todo Flow 已具备日常使用的完整功能与可复现验证记录，Windows
 - v0.2.56 把 `left` 设成 10px 只对齐了 `.column` 外框；但列内部还有 8px 内边距（`col-head` 4px + `col-body` 左右 8px），卡片与"添加任务"条实际从 68px 开始。
 - 修正：`.board-search-slot { left: 18px }`（标题行 padding 16px 之外再加 18px = 视觉 68px，与卡片左缘一致）。
 - 教训：量对齐要量**内容元素的 rect**（`.card`/`.add-row`），不是容器外框。
+## 79. 搜索命中改为文字级高亮 + 回到第一条（2026-12-15，v0.2.59）
+
+- 需求：不要整卡描边，要标出命中的具体文字（浅黄底）；并加「回到第一条」按钮。
+- 实现：`TaskCard` 新增 `searchTerm` prop，把标题按关键词切成 `{text,hit,link}` 片段（`pieces`），命中片段输出 `<mark class="search-mark">`；`BoardColumn` 透传 `searchTerm`。
+- `BoardView`：删除 `.search-hit` 类的增删，改为 `markActive` 布尔 + `searchTerm = markActive ? committedQuery : ""`；点搜索框外仍把 `markActive` 置 false（黄底消失，关键字保留）。
+- 新按钮：`BoardSearch` emit `first`，`BoardView.goFirstSearch()` 把 `searchIndex` 归零后重新定位；按钮用 `‹‹` 文本，`count===0` 时禁用。
+- 提醒：正文命中的高亮还没做（正文命中目前只打开详情面板）。
