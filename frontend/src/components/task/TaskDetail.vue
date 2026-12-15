@@ -9,6 +9,7 @@ import { taskInput } from "../../utils/inputs";
 import DetailTitle from "./DetailTitle.vue";
 import DueDateChip from "./DueDateChip.vue";
 import BodyEditor from "./BodyEditor.vue";
+import TagEditor from "./TagEditor.vue";
 import AppIcon from "../common/AppIcon.vue";
 
 const tasks = useTasksStore();
@@ -82,6 +83,7 @@ async function togglePin() {
       </div>
       <div class="due-row">
         <DueDateChip :task="detail.task" prominent with-icon />
+        <TagEditor :task="detail.task" />
       </div>
       <BodyEditor :task="detail.task" :subtasks="detail.subtasks ?? []" />
     </div>

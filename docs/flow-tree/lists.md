@@ -100,8 +100,8 @@
 - 功能名称：给任务添加或移除标签
 - 入口页面：任务详情“标签”行。
 - 触发点：标签选择器勾选/取消勾选；已选标签 chip 点击“×”。
-- 前端文件：`frontend/src/components/task/TagPicker.vue`、`frontend/src/components/task/DetailSchedule.vue`、`frontend/src/stores/tasks.ts`。
-- 前端函数或事件：`toggle(id)` → `emit('change', ids)`；`updateTags(ids)` → `tasks.patch({ tagIds })` → `platform.tasks.update()`。
+- 前端文件：`frontend/src/components/task/TagEditor.vue`（v0.2.62 起，挂在 `TaskDetail.vue` 日期行）、`frontend/src/stores/tags.ts`、`frontend/src/stores/tasks.ts`。
+- 前端函数或事件：`TagEditor.addTag(id)` / `removeTag(id)` → `apply(tagIds)` → `tasks.update(taskInput({ id, tagIds }))` → `platform.tasks.update()`；`TagEditor.createAndAdd()` → `tags.create({ name })` 后立即 `addTag()`。
 - API/后端入口：Wails `TaskService.Update(model.TaskInput)`。
 - 后端核心文件：`app/service/task_service.go`、`app/store/tasks_write.go`（`setTaskTags`）、`app/store/tasks_query.go`（按标签过滤）。
 - 数据影响：写 `task_tags`（插入/删除关联）、`tasks.updated_at`/`version`、`changes`（task payload 含 tagIds）。

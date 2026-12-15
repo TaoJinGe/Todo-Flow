@@ -778,3 +778,12 @@ Todo Flow 已具备日常使用的完整功能与可复现验证记录，Windows
 - 修复：`selectTask` 不再计数；计数只在「新增（BoardView.addTo）、勾选（toggleTask）、修改/删除（stores/tasks update/remove）」发生。
 - 计数实现抽到 `composables/useListUsage.ts`（`listUsage` + `bumpUsage`），BoardView 与 tasks store 共用，避免两处各写一份 localStorage 逻辑。
 - 已知边界：修改/删除按任务的 `listId` 计数，在「按分组/按标签」分组下不一定等于所在列的 key（清单分组下完全准确）。
+## 82. 详情页恢复标签编辑（2026-12-15，v0.2.62）
+
+- 现象：卡片底部有标签（如 download-ebook），但点开详情后看不到也无法编辑——极简详情重构时删掉了 `TagPicker.vue`，标签只剩卡片展示。
+- 修复：新增 `components/task/TagEditor.vue`，挂在 `TaskDetail.vue` 的 `.due-row`（日期胶囊右侧）。
+  - 已挂标签渲染成 chip，`×` 立即移除；
+  - 「新建标签」下拉支持选已有标签或输入新名称新建（`tags.create({ id: "", name, color: null })` 后立即 `tasks.update(tagIds)`）；
+  - 点外部 / Esc 关闭（capture 阶段 `pointerdown` 监听 + `rootRef.contains` 判断）。
+- 索引纠正：`components_task.md` 里 `DetailSchedule`/`NotesEditor`/`ReminderList`/`AttachmentList`/`TagPicker` 这些已删除的文件条目一并清理，避免索引指向不存在的代码。
+- 测试注意：新建标签会写 `tags` 表，验证后必须删除该行（本次用一次性 Go 脚本 `DELETE FROM tags WHERE name=?`，脚本未提交）。
