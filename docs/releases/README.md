@@ -16,6 +16,7 @@
 
 | 版本 | 发布日期 | 说明 |
 | --- | --- | --- |
+| [v0.2.58](https://github.com/TaoJinGe/todo-flow/releases/tag/v0.2.58) | 2026-12-15 | 搜索框与列内容左缘对齐 |
 | [v0.2.57](https://github.com/TaoJinGe/todo-flow/releases/tag/v0.2.57) | 2026-12-15 | 自绘列滚动条，缝隙可拖动 |
 | [v0.2.56](https://github.com/TaoJinGe/todo-flow/releases/tag/v0.2.56) | 2026-12-15 | 搜索框与列左缘对齐 |
 | [v0.2.55](https://github.com/TaoJinGe/todo-flow/releases/tag/v0.2.55) | 2026-12-15 | 去掉下载进度的重复提示 |

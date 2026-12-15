@@ -754,3 +754,8 @@ Todo Flow 已具备日常使用的完整功能与可复现验证记录，Windows
   - `.col-body` 外套 `.col-body-wrap`（position: relative），内放 `.col-scrollbar`（`pointer-events:none`）与 `.thumb`（`pointer-events:auto`）；
   - 滑块高度/位置由 `scrollTop/scrollHeight/clientHeight` 计算，拖动时按比例反算 `scrollTop`。
 - 关键点：容器 `pointer-events:none` + 子元素 `pointer-events:auto` 才能实现"只有滑块吃事件、其余穿透"，这是让缝隙恢复拖动的核心。
+## 78. 搜索框对齐到列内容（2026-12-15，v0.2.58）
+
+- v0.2.56 把 `left` 设成 10px 只对齐了 `.column` 外框；但列内部还有 8px 内边距（`col-head` 4px + `col-body` 左右 8px），卡片与"添加任务"条实际从 68px 开始。
+- 修正：`.board-search-slot { left: 18px }`（标题行 padding 16px 之外再加 18px = 视觉 68px，与卡片左缘一致）。
+- 教训：量对齐要量**内容元素的 rect**（`.card`/`.add-row`），不是容器外框。

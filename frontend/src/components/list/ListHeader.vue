@@ -147,8 +147,8 @@ function submitGroup() {
 }
 .board-search-slot {
   position: absolute;
-  /* 与下方第一列左缘对齐（.scroller 有 10px 内边距），右侧给控件留位 */
-  left: 10px;
+  /* 与第一列卡片/添加任务条的左缘对齐（.scroller 内边距 10px + 列内边距 8px），右侧给控件留位 */
+  left: 18px;
   right: 320px;
   top: 50%;
   transform: translateY(-50%);
