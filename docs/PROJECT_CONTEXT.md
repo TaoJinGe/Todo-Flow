@@ -745,3 +745,12 @@ Todo Flow 已具备日常使用的完整功能与可复现验证记录，Windows
 - 原因：`.board-search-slot` 绝对定位 `left: 0`（相对 `.title-row` 的 padding box），而列区 `.scroller` 有 `padding: 4px 10px 14px`，所以列左缘比标题行多 10px。
 - 修复：`left: 10px`，保留 `right: 320px` 给右侧控件。实测搜索框与首列 left 均为 60px。
 - 教训：绝对定位元素对齐"内容区"时，要把目标容器的内边距算进来，而不是简单写 `left: 0`。
+## 77. 列滚动条改自绘，缝隙可拖动（2026-12-15，v0.2.57）
+
+- 现象：点列与列之间的缝隙会让整列滚动，导致无法用空白处左右拖看板。
+- 根因：`.col-body` 用原生滚动条，`::-webkit-scrollbar-thumb` 透明但**轨道仍响应点击**（浏览器按轨道翻页），且该点击不会进 JS，拦不住。
+- 修复：
+  - `.col-body { scrollbar-width: none }` + `::-webkit-scrollbar { display: none }` 彻底禁用原生滚动条；
+  - `.col-body` 外套 `.col-body-wrap`（position: relative），内放 `.col-scrollbar`（`pointer-events:none`）与 `.thumb`（`pointer-events:auto`）；
+  - 滑块高度/位置由 `scrollTop/scrollHeight/clientHeight` 计算，拖动时按比例反算 `scrollTop`。
+- 关键点：容器 `pointer-events:none` + 子元素 `pointer-events:auto` 才能实现"只有滑块吃事件、其余穿透"，这是让缝隙恢复拖动的核心。

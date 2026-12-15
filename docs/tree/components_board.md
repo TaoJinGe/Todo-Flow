@@ -10,3 +10,4 @@ app/platform/autostart.go —— 开机自启与静默启动（--silent）；aut
 frontend/src/components/board/BoardSearch.vue —— 看板顶部搜索条：输入关键字、显示“当前/总数”、上一条/下一条，回车才提交搜索，逻辑与命中高亮由 BoardView 负责（关联 FLOW_ID：BOARD_SEARCH_001）
 - 列内快速添加：`textarea` 随内容自动增高，Enter 提交、Shift+Enter 换行（v0.2.47）
 - 看板单列滚动规则：捕获阶段监听 `.col-body` 的 `scroll` 与 `.column` 的 `pointerdown`，把其余列 `scrollTop` 归零（v0.2.52）
+- 列滚动条自绘：`.col-body-wrap` + `.col-scrollbar > .thumb`（容器 pointer-events:none，仅滑块可交互），原生滚动条已禁用（v0.2.57）

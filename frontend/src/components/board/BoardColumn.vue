@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, nextTick, onBeforeUnmount, ref, watch } from "vue";
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from "vue";
 import { useI18n } from "vue-i18n";
 import type { TaskGroup } from "../../types";
 import TaskCard from "../task/TaskCard.vue";
@@ -130,6 +130,75 @@ const columnStyle = computed(() => {
 });const isEmpty = computed(() => visibleTasks.value.length === 0);
 
 // 滚动时短暂显示滚动条：鼠标停在别处也知道这一列在滚
+// ---------- 自定义滚动条 ----------
+// 用自绘滑块代替原生滚动条：原生滚动条即使滑块透明，点击轨道也会让该列滚动，
+// 导致点击列与列之间的缝隙时整列跳位、还抢走了左右拖拽。
+const bodyRef = ref<HTMLElement | null>(null);
+const scrollTop = ref(0);
+const scrollHeight = ref(0);
+const clientHeight = ref(0);
+const canScroll = computed(() => scrollHeight.value > clientHeight.value + 1);
+const dragging = ref(false);
+
+function syncScroll() {
+  const el = bodyRef.value;
+  if (!el) return;
+  scrollTop.value = el.scrollTop;
+  scrollHeight.value = el.scrollHeight;
+  clientHeight.value = el.clientHeight;
+}
+
+const thumbStyle = computed(() => {
+  const client = Math.max(clientHeight.value, 1);
+  const ratio = Math.min(1, client / Math.max(scrollHeight.value, 1));
+  const height = Math.max(24, Math.round(client * ratio));
+  const maxTop = Math.max(client - height, 0);
+  const maxScroll = Math.max(scrollHeight.value - client, 1);
+  const top = Math.round((scrollTop.value / maxScroll) * maxTop);
+  return { height: `${height}px`, transform: `translateY(${top}px)` };
+});
+
+let dragStartY = 0;
+let dragStartTop = 0;
+
+function onThumbMove(event: PointerEvent) {
+  const el = bodyRef.value;
+  if (!el) return;
+  const client = Math.max(clientHeight.value, 1);
+  const maxScroll = Math.max(scrollHeight.value - client, 0);
+  const ratio = maxScroll / Math.max(client - Math.max(24, client * Math.min(1, client / Math.max(scrollHeight.value, 1))), 1);
+  el.scrollTop = dragStartTop + (event.clientY - dragStartY) * ratio;
+}
+
+function onThumbUp() {
+  dragging.value = false;
+  window.removeEventListener("pointermove", onThumbMove);
+  window.removeEventListener("pointerup", onThumbUp);
+}
+
+function startThumbDrag(event: PointerEvent) {
+  if (event.button !== 0) return;
+  dragging.value = true;
+  dragStartY = event.clientY;
+  dragStartTop = bodyRef.value?.scrollTop ?? 0;
+  window.addEventListener("pointermove", onThumbMove);
+  window.addEventListener("pointerup", onThumbUp);
+}
+
+function onBodyScroll(event?: Event) {
+  markScrolling(event);
+  syncScroll();
+}
+
+onMounted(() => {
+  syncScroll();
+  window.addEventListener("resize", syncScroll);
+});
+
+watch(
+  () => props.column.tasks,
+  () => nextTick().then(syncScroll),
+);
 const scrolling = ref(false);
 let scrollTimer: ReturnType<typeof setTimeout> | null = null;
 function markScrolling(event?: Event) {
@@ -247,12 +316,13 @@ function onDragStart(event: DragEvent, taskId: string) {
         <AppIcon name="plus" :size="15" />
       </button>
     </header>
+    <div v-show="!props.collapsed" class="col-body-wrap">
     <div
-      v-show="!props.collapsed"
+      ref="bodyRef"
       class="col-body scroll"
       :class="{ scrolling }"
-      @wheel.passive="markScrolling"
-      @scroll.passive="markScrolling"
+      @wheel.passive="onBodyScroll"
+      @scroll.passive="onBodyScroll"
     >
       <div class="add-block">
         <div v-if="adding" class="quick-add">
@@ -305,6 +375,10 @@ function onDragStart(event: DragEvent, taskId: string) {
           </div>
         </template>
       </div>
+    </div>
+    <div v-if="canScroll" class="col-scrollbar" :class="{ dragging, visible: scrolling }">
+      <div class="thumb" :style="thumbStyle" @pointerdown.stop.prevent="startThumbDrag" />
+    </div>
     </div>
   </section>
 </template>
