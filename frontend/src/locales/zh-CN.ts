@@ -191,6 +191,7 @@ export default {
     searchPlaceholder: "搜索标题或内容",
     searchPrev: "上一个结果",
     searchNext: "下一个结果",
+    searchHint: "按回车搜索",
     addTask: "添加任务",
     emptyColumn: "暂无任务",
     columnCount: "{n} 个任务",

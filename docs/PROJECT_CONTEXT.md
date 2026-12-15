@@ -705,3 +705,13 @@ Todo Flow 已具备日常使用的完整功能与可复现验证记录，Windows
 - `.setting-flash` 必须放全局 CSS（`styles/base.css`），因为 `SettingRow` 的样式是 scoped。
 - 看板搜索框：`.board-search-slot` 由 `left:50% + translate(-50%,-50%)` 改为 `left:0; right:320px; translateY(-50%)`，靠左并给右侧控件留位。
 - 搜索光标：输入字号 14px、`line-height:22px`、`caret-color: var(--accent)`、`padding:0 2px`，`input:focus::placeholder { color: transparent }` 解决光标压在灰色占位文字上。
+## 72. 回车提示、点按取消高亮、看板单列滚动规则（2026-12-15，v0.2.52）
+
+- 回车提示：`BoardView` 计算 `searchPending = 输入值非空 && 输入值 !== committedQuery`，`BoardSearch` 用 `<kbd class="hint">` 显示「按回车搜索」，回车后自动消失。
+- 点按取消高亮：`markHighlight()` 加类时挂 `document.addEventListener("pointerdown", onDocPointerDown, true)`；处理里 `target.closest(".board-search")` 直接 return（点搜索框内部不取消），其余情况 `clearHighlight()` 并移除监听。
+- 切下一条复位：`applySearchMatch()` 里对 `lastColumnEl` 的 `.col-body` 一律 `scrollTop = 0`（不再判断是否同列），随后 `markHighlight()`（内部先 clear 上一条）。
+- 单列滚动规则：
+  - `scroller` 上用**捕获阶段**监听 `scroll`（scroll 不冒泡）→ `onAnyColumnScroll()`；
+  - `scroller` 上捕获 `pointerdown` → `onColumnPointerDownCapture()`（编辑/加任务/勾选/加分组/点空白都会触发）；
+  - 两者都调用 `resetOtherColumnScroll(keep)`，把 keep 之外所有 `.col-body.scrollTop` 归零。
+- 坑：给 `.col-body` 插测试占位 div 时默认 `flex-shrink:1` 会被压缩到不产生滚动，必须 `flex: 0 0 auto` 才能造出可滚动高度。

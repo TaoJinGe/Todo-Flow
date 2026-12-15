@@ -8,6 +8,7 @@ const props = defineProps<{
   query: string;
   count: number;
   index: number;
+  pending?: boolean;
 }>();
 const emit = defineEmits<{
   "update:query": [value: string];
@@ -56,7 +57,8 @@ function onKey(event: KeyboardEvent) {
         <AppIcon name="x" :size="13" />
       </button>
     </div>
-    <template v-if="hasQuery">
+    <kbd v-if="props.pending" class="hint">{{ t("board.searchHint") }}</kbd>
+    <template v-else-if="hasQuery">
       <span class="counter">{{ position }}</span>
       <button type="button" class="icon" :title="t('board.searchPrev')" :disabled="count === 0" @click="emit('prev')">
         <AppIcon name="chevronLeft" :size="14" />
@@ -114,6 +116,23 @@ function onKey(event: KeyboardEvent) {
 /* 聚焦后隐藏占位提示：光标和灰字不再重叠 */
 .input:focus::placeholder {
   color: transparent;
+}
+.hint {
+  font-family: inherit;
+  font-size: calc(11px * var(--fs-scale, 1));
+  color: var(--text-muted);
+  background: var(--bg-hover);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 2px 7px;
+  white-space: nowrap;
+  animation: tf-hint-in 0.18s ease;
+}
+@keyframes tf-hint-in {
+  from {
+    opacity: 0;
+    transform: translateY(-2px);
+  }
 }
 .counter {
   font-size: calc(12px * var(--fs-scale, 1));

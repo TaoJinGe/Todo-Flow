@@ -16,6 +16,7 @@
 
 | 版本 | 发布日期 | 说明 |
 | --- | --- | --- |
+| [v0.2.52](https://github.com/TaoJinGe/todo-flow/releases/tag/v0.2.52) | 2026-12-15 | 回车提示、点按取消高亮、单列滚动规则 |
 | [v0.2.51](https://github.com/TaoJinGe/todo-flow/releases/tag/v0.2.51) | 2026-12-15 | 设置搜索定位高亮、搜索框靠左、光标修复 |
 | [v0.2.50](https://github.com/TaoJinGe/todo-flow/releases/tag/v0.2.50) | 2026-12-14 | 回车搜索、命中高亮、添加分组修复 |
 | [v0.2.49](https://github.com/TaoJinGe/todo-flow/releases/tag/v0.2.49) | 2026-12-14 | 搜索框移到标题栏并放大 |

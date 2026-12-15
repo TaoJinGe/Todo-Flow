@@ -288,3 +288,8 @@ docs/releases/v0.2.51/README.en.md —— v0.2.51 English release notes (publish
 docs/releases/v0.2.51/README.es.md —— v0.2.51 notas de versión en español (publicadas)
 docs/releases/v0.2.51/README.zh-TW.md —— v0.2.51 繁體中文發佈說明（已發佈）
 docs/releases/v0.2.51/README.ja.md —— v0.2.51 日本語リリースノート（公開済み）
+docs/releases/v0.2.52/README.md —— v0.2.52 简体中文发布说明：回车提示与单列滚动（已发布）
+docs/releases/v0.2.52/README.en.md —— v0.2.52 English release notes (published)
+docs/releases/v0.2.52/README.es.md —— v0.2.52 notas de versión en español (publicadas)
+docs/releases/v0.2.52/README.zh-TW.md —— v0.2.52 繁體中文發佈說明（已發佈）
+docs/releases/v0.2.52/README.ja.md —— v0.2.52 日本語リリースノート（公開済み）

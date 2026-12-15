@@ -192,6 +192,7 @@ export default {
     searchPlaceholder: "タイトルや本文を検索",
     searchPrev: "前の一致",
     searchNext: "次の一致",
+    searchHint: "Enter で検索",
     addTask: "タスクを追加",
     emptyColumn: "タスクなし",
     columnCount: "{n} 件のタスク",

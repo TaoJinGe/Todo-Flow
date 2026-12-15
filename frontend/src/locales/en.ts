@@ -192,6 +192,7 @@ export default {
     searchPlaceholder: "Search titles or content",
     searchPrev: "Previous match",
     searchNext: "Next match",
+    searchHint: "Press Enter to search",
     addTask: "Add task",
     emptyColumn: "No tasks",
     columnCount: "{n} tasks",

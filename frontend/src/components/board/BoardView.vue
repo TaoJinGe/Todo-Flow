@@ -224,9 +224,14 @@ function onScrollerWheel(event: WheelEvent) {
 
 onMounted(() => {
   scroller.value?.addEventListener("wheel", onScrollerWheel, { passive: false });
+  // 任何一列开始滚动或开始交互时，其余列一律复位到顶部
+  scroller.value?.addEventListener("scroll", onAnyColumnScroll, true);
+  scroller.value?.addEventListener("pointerdown", onColumnPointerDownCapture, true);
 });
 onBeforeUnmount(() => {
   scroller.value?.removeEventListener("wheel", onScrollerWheel);
+  scroller.value?.removeEventListener("scroll", onAnyColumnScroll, true);
+  scroller.value?.removeEventListener("pointerdown", onColumnPointerDownCapture, true);
 });
 
 onMounted(reload);
@@ -438,6 +443,51 @@ function columnOf(el: HTMLElement): HTMLElement | null {
   return el.closest<HTMLElement>(".column");
 }
 
+// 点搜索框以外任何位置：取消高亮（保留关键字，‹ › 仍可继续切换）
+function onDocPointerDown(event: PointerEvent) {
+  const target = event.target as HTMLElement | null;
+  if (target?.closest?.(".board-search")) return;
+  clearHighlight();
+}
+
+function clearHighlight() {
+  if (hitEl) hitEl.classList.remove("search-hit");
+  hitEl = null;
+  document.removeEventListener("pointerdown", onDocPointerDown, true);
+}
+
+function markHighlight(el: HTMLElement) {
+  clearHighlight();
+  hitEl = el;
+  el.classList.add("search-hit");
+  document.addEventListener("pointerdown", onDocPointerDown, true);
+}
+
+// 把除 keep 之外的列都滚回顶部：任何时刻只允许一列停在滚动位置
+function resetOtherColumnScroll(keep: HTMLElement | null) {
+  const root = scroller.value;
+  if (!root) return;
+  for (const body of Array.from(root.querySelectorAll<HTMLElement>(".col-body"))) {
+    if (keep && keep.contains(body)) continue;
+    if (body.scrollTop !== 0) body.scrollTop = 0;
+  }
+}
+
+// 在某一列里按下（编辑、加任务、勾选等）：其余列一律复位到顶部
+function onColumnPointerDownCapture(event: Event) {
+  const target = event.target as HTMLElement | null;
+  const column = target?.closest?.(".column") ?? null;
+  resetOtherColumnScroll(column as HTMLElement | null);
+}
+
+// 列内滚动（scroll 不冒泡，用捕获阶段监听）：另一列开始滚时，上一列复位到顶部
+function onAnyColumnScroll(event: Event) {
+  const body = event.target as HTMLElement | null;
+  if (!body?.classList?.contains("col-body")) return;
+  if (body.scrollTop <= 0) return;
+  resetOtherColumnScroll(body.closest<HTMLElement>(".column"));
+}
+
 async function applySearchMatch() {
   const match = searchMatches.value[searchIndex.value];
   if (!match) {
@@ -448,24 +498,17 @@ async function applySearchMatch() {
   const el = document.querySelector<HTMLElement>(`[data-task-id="${match.taskId}"]`);
   if (!el) return;
   const column = columnOf(el);
-  // 上一条所在的列：滚回顶部，不要让查看过的列停在中间
-  if (lastColumnEl && lastColumnEl !== column) {
+  // 上一条的列（哪怕同列）先复位到顶部，再定位到新的一条
+  if (lastColumnEl) {
     const body = lastColumnEl.querySelector<HTMLElement>(".col-body");
-    if (body) body.scrollTo({ top: 0, behavior: "smooth" });
+    if (body) body.scrollTop = 0;
   }
   lastColumnEl = column;
-  clearHighlight();
-  hitEl = el;
-  el.classList.add("search-hit");
+  markHighlight(el);
   // 横向滚到那一列、纵向滚到那张卡片
   el.scrollIntoView({ block: "center", inline: "center", behavior: "smooth" });
   // 命中正文时顺手打开详情，直接看到那段内容
   if (match.field === "body") tasks.select(match.taskId);
-}
-
-function clearHighlight() {
-  if (hitEl) hitEl.classList.remove("search-hit");
-  hitEl = null;
 }
 
 function onSearchInput(value: string) {
@@ -491,6 +534,11 @@ function submitSearch() {
   lastColumnEl = null;
   void applySearchMatch();
 }
+
+const searchPending = computed(() => {
+  const typed = searchQuery.value.trim();
+  return typed.length > 0 && typed !== committedQuery.value.trim();
+});
 
 function stepSearch(delta: number) {
   const total = searchMatches.value.length;
@@ -790,6 +838,7 @@ async function endColumnDrag() {
     <BoardSearch
       :query="searchQuery"
       :count="searchMatches.length"
+      :pending="searchPending"
       :index="searchIndex"
       @update:query="onSearchInput"
       @prev="stepSearch(-1)"
