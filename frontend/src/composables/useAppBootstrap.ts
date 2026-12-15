@@ -161,11 +161,6 @@ export function useAppBootstrap() {
         else await platform.desktop.hideWindow();
       }),
       events.on("shortcut:failed", (message: string) => ui.toast(String(message), "error", 6000)),
-      events.on("update:progress", (data: { percent?: number }) => {
-        if (data && typeof data.percent === "number" && data.percent % 25 === 0) {
-          ui.toast(t("update.downloadProgress", { percent: data.percent }));
-        }
-      }),
     );
   }
 
