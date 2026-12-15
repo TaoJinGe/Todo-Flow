@@ -2,6 +2,7 @@ import { defineStore } from "pinia";
 import { platform } from "../platform";
 import type { Task, TaskDetail, TaskGroup, TaskInput, TaskQuery, TaskSection } from "../types";
 import { taskInput, taskQuery } from "../utils/inputs";
+import { bumpUsage } from "../composables/useListUsage";
 
 type LoadMode = "list" | "groups";
 
@@ -124,7 +125,10 @@ export const useTasksStore = defineStore("tasks", {
       return created;
     },
     async update(input: TaskInput): Promise<Task> {
+      // 修改任务算一次"用了这个清单"，用于看板高频排序；单纯打开查看不计数
+      const before = this.tasks.find((item) => item.id === input.id);
       const updated = await platform.tasks.update(input);
+      bumpUsage(before?.listId ?? updated.listId ?? "");
       await this.refresh();
       await this.reloadSelection();
       return updated;
@@ -139,7 +143,9 @@ export const useTasksStore = defineStore("tasks", {
       await this.reloadSelection();
     },
     async remove(id: string) {
+      const before = this.tasks.find((item) => item.id === id);
       await platform.tasks.remove(id);
+      bumpUsage(before?.listId ?? "");
       if (this.selectedId === id) this.clearSelection();
       await this.refresh();
       await this.loadCounts();

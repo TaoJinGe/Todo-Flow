@@ -333,3 +333,8 @@ docs/releases/v0.2.60/README.en.md —— v0.2.60 English release notes (publish
 docs/releases/v0.2.60/README.es.md —— v0.2.60 notas de versión en español (publicadas)
 docs/releases/v0.2.60/README.zh-TW.md —— v0.2.60 繁體中文發佈說明（已發佈）
 docs/releases/v0.2.60/README.ja.md —— v0.2.60 日本語リリースノート（公開済み）
+docs/releases/v0.2.61/README.md —— v0.2.61 简体中文发布说明：查看不计入排序（已发布）
+docs/releases/v0.2.61/README.en.md —— v0.2.61 English release notes (published)
+docs/releases/v0.2.61/README.es.md —— v0.2.61 notas de versión en español (publicadas)
+docs/releases/v0.2.61/README.zh-TW.md —— v0.2.61 繁體中文發佈說明（已發佈）
+docs/releases/v0.2.61/README.ja.md —— v0.2.61 日本語リリースノート（公開済み）

@@ -15,6 +15,7 @@ import BoardColumn from "./BoardColumn.vue";
 import BoardColumnMenu from "./BoardColumnMenu.vue";
 import BoardSearch from "./BoardSearch.vue";
 import { stripMarks } from "../../utils/bodyDoc";
+import { bumpUsage, listUsage } from "../../composables/useListUsage";
 import EmptyState from "../common/EmptyState.vue";
 import AppIcon from "../common/AppIcon.vue";
 
@@ -332,14 +333,13 @@ async function addTo(columnKey: string, title: string) {
   ui.toast(t("toast.taskCreated"), "success");
 }
 
-// 高频优先需要的使用计数：新建、勾选完成、打开详情都算"用了这一列"
+// 高频优先的计数：新建、勾选、修改、删除才算"用了这一列"；只是点开看看不计入
 function toggleTask(listKey: string, taskId: string) {
   bumpUsage(listKey);
   void toggle(taskId);
 }
 
-function selectTask(listKey: string, taskId: string) {
-  bumpUsage(listKey);
+function selectTask(_listKey: string, taskId: string) {
   tasks.select(taskId);
 }
 
@@ -363,30 +363,7 @@ const columns = computed(() =>
 );
 
 /* ---------- 高频优先：按各列使用次数自动排序 ---------- */
-const USAGE_KEY = "tf.listUsage";
-const listUsage = ref<Record<string, number>>(readUsage());
-function readUsage(): Record<string, number> {
-  try {
-    const raw = localStorage.getItem(USAGE_KEY);
-    const parsed = raw ? (JSON.parse(raw) as Record<string, unknown>) : {};
-    const out: Record<string, number> = {};
-    for (const [key, value] of Object.entries(parsed)) {
-      if (typeof value === "number" && value > 0) out[key] = value;
-    }
-    return out;
-  } catch {
-    return {};
-  }
-}
-function bumpUsage(key: string) {
-  if (!key) return;
-  listUsage.value = { ...listUsage.value, [key]: (listUsage.value[key] ?? 0) + 1 };
-  try {
-    localStorage.setItem(USAGE_KEY, JSON.stringify(listUsage.value));
-  } catch {
-    // 忽略写入失败
-  }
-}
+// 计数只在"新建/勾选/修改/删除任务"时加，纯浏览（打开详情）不计数
 function columnsByUsage(list: typeof columns.value): typeof columns.value {
   const usage = listUsage.value;
   return list.slice().sort((a, b) => (usage[b.key] ?? 0) - (usage[a.key] ?? 0));

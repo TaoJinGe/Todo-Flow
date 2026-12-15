@@ -772,3 +772,9 @@ Todo Flow 已具备日常使用的完整功能与可复现验证记录，Windows
 - 修复：BoardView 增加 `searchTaskId`（= 当前 searchIndex 的 taskId），BoardColumn 只对 `task.id === searchTaskId` 的卡片传 searchTerm。
 - 按钮：`BoardSearch` 里顺序改为 `输入框 → 计数 → ‹ → › → « 第一条`，并新增 `board.searchFirstLabel` 五语言短文案；样式改为描边胶囊按钮。
 - 教训：搜索高亮要区分"全部命中"与"当前定位"，否则用户无法判断当前项。
+## 81. 查看任务不计入高频排序（2026-12-15，v0.2.61）
+
+- 问题：`selectTask()` 里也调了 `bumpUsage()`，点开详情就算一次使用，浏览一遍就把某列顶到最前。
+- 修复：`selectTask` 不再计数；计数只在「新增（BoardView.addTo）、勾选（toggleTask）、修改/删除（stores/tasks update/remove）」发生。
+- 计数实现抽到 `composables/useListUsage.ts`（`listUsage` + `bumpUsage`），BoardView 与 tasks store 共用，避免两处各写一份 localStorage 逻辑。
+- 已知边界：修改/删除按任务的 `listId` 计数，在「按分组/按标签」分组下不一定等于所在列的 key（清单分组下完全准确）。
