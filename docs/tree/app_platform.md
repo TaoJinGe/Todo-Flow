@@ -2,10 +2,13 @@
 
 > 覆盖 `app/platform/`：窗口、托盘、快捷键、自启、通知、凭据等原生能力。修改影响全平台桌面行为。
 
-app/platform/desktop.go —— 桌面能力聚合：窗口创建/事件/关闭行为、托盘与快捷键应用；关闭拦截改用 RegisterHook（OnWindowEvent 里 Cancel 拦不住 Wails 的销毁监听器，会导致托盘唤不回窗口）（影响窗口与系统集成）
-app/platform/window_control.go —— 窗口显示/隐藏/切换、可见性判断与窗口状态保存（影响窗口呼出与状态恢复）
+app/platform/desktop.go —— 桌面能力聚合：窗口创建/事件/关闭行为、托盘与快捷键应用；关闭拦截改用 RegisterHook（OnWindowEvent 里 Cancel 拦不住 Wails 的销毁监听器，会导致托盘唤不回窗口）；静默启动时隐藏窗口且不套用最大化 StartState（Wails 的 SW_MAXIMIZE 会露出窗口）并延迟到首次显示再恢复（影响窗口与系统集成）（关联 FLOW_ID：AUTOSTART_001）
+app/platform/desktop_apply.go —— 设置变更即时生效（置顶、缩放、快捷键、托盘语言、自启）与启动时应用全部设置（影响设置生效链路）
+app/platform/window_control.go —— 窗口显示/隐藏/切换、可见性判断与窗口状态保存；首次显示前不覆盖 window-state.json，首次显示时恢复延迟的最大化（影响窗口呼出与状态恢复）
+app/platform/window_start.go —— 计算主窗口初始尺寸/启动状态：隐藏启动时不返回最大化/最小化 StartState 并延迟最大化（影响静默启动）（关联 FLOW_ID：AUTOSTART_001）
+app/platform/window_start_test.go —— 窗口启动状态单测，覆盖隐藏启动不最大化、首次显示恢复最大化与启动方式优先级（影响静默启动回归）
 app/platform/floating.go —— 专注悬浮窗打开/复用/关闭与打开状态上报（影响专注悬浮窗）（关联 FLOW_ID：WINDOW_CLOSE_001、WINDOW_TOGGLE_001、TRAY_MENU_001）
-app/platform/autostart.go —— 开机自启注册与免打扰时间窗判断（影响系统启动与提醒静默）（关联 FLOW_ID：AUTOSTART_001）
+app/platform/autostart.go —— 开机自启注册（Windows Run 项带 --silent）与免打扰时间窗判断（影响系统启动与提醒静默）（关联 FLOW_ID：AUTOSTART_001）
 app/platform/dialog.go —— 系统文件/文件夹/保存对话框（影响导入导出与附件选择）（关联 FLOW_ID：BACKUP_RESTORE_001、IMPORT_JSON_001）
 app/platform/hostname.go —— 读取当前设备名，用于同步设备识别（影响设备列表展示）
 app/platform/i18n.go —— 托盘、通知等系统级文本的多语言资源（影响系统菜单与通知文案）（关联 FLOW_ID：SETTINGS_LANGUAGE_001）

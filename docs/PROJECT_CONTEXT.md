@@ -795,3 +795,13 @@ Todo Flow 已具备日常使用的完整功能与可复现验证记录，Windows
 - 后端：新增 `app/db/migrations_v5.go`（`DELETE FROM task_tags; DELETE FROM tags;` + `group_by='tag'` 回落 `section`），在 `migrate.go` 注册 v5；`app/backup/import_csv.go` 删掉 `ensureTags` 与 tagIDs 缓存；`app/settings/schema.go` 的 `appearance.cardFields` 默认去掉 `tags`。
 - 兼容：`tags` / `task_tags` 表与 `TagService`/`TagStore`、同步协议保留，避免旧客户端与服务器数据报错；UI 不再产生与展示。
 - 教训：删功能要连"一次性数据清理"一起做，并用迁移版本号保证只跑一次（单测 `TestMigrationV5PurgesTags` 覆盖）。
+
+## 84. 静默启动保持隐藏（2026-12-24，v0.2.64）
+
+- 现象：设置里开了「开机时静默启动」，但每次开机仍弹出主窗口，任务栏也有按钮。
+- 根因：`CreateWindow` 虽然把 `Hidden` 设成 `LaunchMode()=="tray"`，但按 `window-state.json` 又设置了 `StartState=WindowStateMaximised`（上次关闭时窗口最大化）。Wails 在创建窗口时执行 `ShowWindow(SW_MAXIMIZE)`，而 `ShowWindow` 即使没带 SW_SHOW 语义也会显示隐藏窗口，于是窗口露出并占住任务栏。`--silent` 参数与注册表项本身没有问题。
+- 修复：
+  - `app/platform/desktop.go`：`hidden := LaunchMode()=="tray"` 时不再套用最大化/最小化 StartState，改为记录 `pendingMaximise`；`registerWindowEvents` 监听 WindowShow 标记 `windowShown`。
+  - `app/platform/window_control.go`：`ShowWindow` 首次显示时补做 `Maximise()`；`SaveWindowState` 在窗口从未显示过时直接返回，避免隐藏窗口的临时几何覆盖 `window-state.json`。
+- 验证：`window-state.json` 为 `maximised:true` 时 `--silent` 启动后 `MainWindowHandle=0`、`IsWindowVisible=false`；二次启动单实例唤出后 `IsWindowVisible=true`、`IsZoomed=true`，状态文件保持 `maximised:true`。
+- 教训：排查"隐藏窗口为何可见"时，先看 Wails 创建阶段对 StartState 的处理（最大化/最小化都会调用 ShowWindow），不要只盯 `Hidden` 选项。

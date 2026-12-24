@@ -23,3 +23,4 @@ docs/todo/completed/007-精简图标与托盘唤回修复.md —— 右上角图
 docs/todo/completed/008-极简详情与统一日期选择器.md —— 极简任务详情与统一日期选择器（已完成，含验证记录）
 docs/todo/completed/009-详情页标签编辑.md —— 详情页标签 chip 展示、增删与新建（已完成，含验证记录）
 docs/todo/completed/010-移除标签功能.md —— 彻底移除标签：UI、导入、分组与历史数据清理（已完成，含验证记录）
+docs/todo/completed/011-静默启动保持隐藏.md —— 静默启动不再弹出主窗口与任务栏按钮（已完成，含根因与验证记录）

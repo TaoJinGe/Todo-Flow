@@ -38,6 +38,11 @@ type Desktop struct {
 	saveTimer *time.Timer
 	focusWin  *application.WebviewWindow
 
+	// 静默启动时窗口保持隐藏：首次打开时再补上"上次最大化"状态。
+	pendingMaximise bool
+	// 窗口是否至少显示过一次；未显示过时不要用隐藏窗口的临时几何覆盖已保存状态。
+	windowShown atomic.Bool
+
 	// OnSync 与 OnCheckUpdate 由 main 注入，避免平台层依赖业务服务。
 	OnSync        func()
 	OnCheckUpdate func()
@@ -82,16 +87,26 @@ func (d *Desktop) LaunchMode() string {
 // CreateWindow 按保存状态与启动方式创建主窗口。
 func (d *Desktop) CreateWindow() *application.WebviewWindow {
 	st := d.state.load()
+	hidden := d.LaunchMode() == "tray"
+	width, height, startState, pendingMaximise := resolveWindowStart(
+		hidden,
+		d.settings.Bool("window.restoreLastState"),
+		st,
+		d.settings.Bool("window.rememberSize"),
+		d.LaunchMode(),
+	)
+	d.pendingMaximise = pendingMaximise
 	opts := application.WebviewWindowOptions{
 		Name:             "main",
 		Title:            "Todo Flow",
-		Width:            1280,
-		Height:           820,
+		Width:            width,
+		Height:           height,
 		MinWidth:         960,
 		MinHeight:        620,
 		BackgroundColour: application.NewRGB(249, 250, 251),
 		URL:              "/",
-		Hidden:           d.LaunchMode() == "tray",
+		Hidden:           hidden,
+		StartState:       startState,
 		// Windows/Linux 去掉系统外框，改用前端自绘标题栏（与滴答清单一致）；
 		// macOS 继续使用隐藏内嵌标题栏，保留系统红绿灯与圆角。
 		Frameless: runtime.GOOS != "darwin",
@@ -102,20 +117,6 @@ func (d *Desktop) CreateWindow() *application.WebviewWindow {
 		},
 	}
 
-	if d.settings.Bool("window.restoreLastState") && st.Valid {
-		if d.settings.Bool("window.rememberSize") && st.Width >= 960 && st.Height >= 620 {
-			opts.Width, opts.Height = st.Width, st.Height
-		}
-		if st.Maximised {
-			opts.StartState = application.WindowStateMaximised
-		}
-	}
-	if d.LaunchMode() == "maximized" {
-		opts.StartState = application.WindowStateMaximised
-	}
-	if d.LaunchMode() == "minimized" {
-		opts.StartState = application.WindowStateMinimised
-	}
 	w := d.App.Window.NewWithOptions(opts)
 	d.Window = w
 
@@ -155,6 +156,9 @@ func (d *Desktop) applyAlwaysOnTop() {
 // 窗口无效，托盘点左键/右键「打开主界面」都没反应。改用 hook 在分发前取消即可。
 func (d *Desktop) registerWindowEvents() {
 	w := d.Window
+	w.OnWindowEvent(events.Common.WindowShow, func(e *application.WindowEvent) {
+		d.windowShown.Store(true)
+	})
 	w.RegisterHook(events.Common.WindowClosing, func(e *application.WindowEvent) {
 		if d.quitting.Load() {
 			return
@@ -290,36 +294,4 @@ func (d *Desktop) trayTooltip() string {
 		text += " · " + tr(d.Language(), "syncError")
 	}
 	return text
-}
-
-// Apply 让设置变更立即生效。返回错误时由设置服务负责回滚。
-func (d *Desktop) Apply(keys []string) error {
-	for _, key := range keys {
-		switch {
-		case key == "window.alwaysOnTop":
-			d.applyAlwaysOnTop()
-		case key == "appearance.zoom" && d.Window != nil:
-			d.Window.SetZoom(float64(d.settings.Int("appearance.zoom")))
-		case len(key) > 10 && key[:10] == "shortcuts.":
-			if err := d.registerShortcuts(); err != nil {
-				return err
-			}
-		case key == "general.language":
-			d.CreateTray()
-		case key == "general.startAtLogin", key == "general.startupSilent":
-			d.applyAutostart()
-		}
-	}
-	return nil
-}
-
-// ApplyAll 在启动时应用全部设置。
-func (d *Desktop) ApplyAll() {
-	d.applyAlwaysOnTop()
-	d.applyStartupState()
-}
-
-// Platform 返回运行时平台标识。
-func (d *Desktop) Platform() string {
-	return runtime.GOOS
 }

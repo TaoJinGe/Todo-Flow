@@ -21,6 +21,11 @@ func (d *Desktop) SaveWindowState() {
 	if d.Window == nil {
 		return
 	}
+	// 静默启动后窗口从未显示过：隐藏窗口的临时几何不是用户选择的状态，
+	// 不要拿它覆盖 window-state.json（否则会丢掉上次最大化/位置）。
+	if !d.windowShown.Load() {
+		return
+	}
 	x, y := d.Window.Position()
 	w, h := d.Window.Size()
 	d.state.save(windowState{X: x, Y: y, Width: w, Height: h, Maximised: d.Window.IsMaximised(), Valid: true})
@@ -38,6 +43,12 @@ func (d *Desktop) ShowWindow() {
 		d.moveToCurrentMonitor()
 	}
 	d.Window.Show()
+	d.windowShown.Store(true)
+	if d.pendingMaximise {
+		// 静默启动时把"上次最大化"推迟到首次显示，避免创建阶段就显示隐藏窗口。
+		d.Window.Maximise()
+		d.pendingMaximise = false
+	}
 	// 首次显示后再补一次窗口图标：此时窗口已可被 EnumWindows 找到，任务栏才能拿到。
 	d.applyWindowIcon()
 	if d.settings.Bool("window.activateOnShow") {

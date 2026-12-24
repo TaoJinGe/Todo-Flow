@@ -19,7 +19,9 @@ The tag feature is **removed entirely** as requested: after upgrading, imported 
 
   **Tasks, lists, sections, subtasks, dates and reminders are untouched.**
 
-> Note: the cleanup is one-time and irreversible. If you actually want to keep your tag data, export a backup first (Settings → Data → Export).
+> **Back up before upgrading (only needed if you want to keep the old tag data)**: open Settings → Data in v0.2.62 or earlier, click "Back up now", click "Verify" on that file in the backup list, then save another copy of the generated `.db` backup somewhere else (another folder or cloud drive).
+>
+> **Restoring a backup will not bring usable tags back**: on first launch v0.2.63 purges existing tags and the tag links on tasks; restoring a pre-upgrade backup into v0.2.63 cannot recover usable tags either — this version removed the tag UI and tag grouping, so restored tags are neither visible nor usable in the app. This note does not promise any downgrade or recovery path.
 
 ## Downloads
 

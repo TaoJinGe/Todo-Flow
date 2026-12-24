@@ -97,18 +97,18 @@
 
 ## AUTOSTART_001
 - FLOW_ID：AUTOSTART_001
-- 功能名称：开启/关闭开机自启
+- 功能名称：开启/关闭开机自启与静默启动（--silent 只进托盘）
 - 入口页面：`/settings/general` 的“开机自启”开关。
 - 触发点：SettingToggle 切换；设置页挂载时读取真实自启状态。
 - 前端文件：`frontend/src/views/settings/SettingsGeneral.vue`、`frontend/src/components/settings/SettingToggle.vue`、`frontend/src/stores/settings.ts`。
 - 前端函数或事件：`save('general.startAtLogin', 'true'/'false')`；`refreshInfo()` → `platform.desktop.info()` 读取 `autostart`/`autostartPath`。
 - API/后端入口：Wails `SettingsService.SetMany` → `Desktop.Apply` → `Desktop.applyAutostart()`。
-- 后端核心文件：`app/platform/autostart.go`、`app/platform/desktop.go`、`app/service/settings_service.go`；Windows 注册表 `HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Run\\todo-flow`。
-- 数据影响：写 `settings` 的 `general.startAtLogin`（ScopeLocal，不写 `changes`）；系统启动项增加/移除。
-- 状态变化：`settings.values['general.startAtLogin']` 更新；`AppInfo.autostart`/`autostartPath` 更新；注册表值真实写入或删除。
+- 后端核心文件：`app/platform/autostart.go`、`app/platform/autostart_windows.go`、`app/platform/desktop.go`、`app/platform/window_control.go`、`app/service/settings_service.go`；Windows 注册表 `HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Run\\Todo Flow`。
+- 数据影响：写 `settings` 的 `general.startAtLogin`/`general.startupSilent`（ScopeLocal，不写 `changes`）；系统启动项增加/移除（开启静默时命令带 `--silent`）。
+- 状态变化：`settings.values['general.startAtLogin']`/`['general.startupSilent']` 更新；`AppInfo.autostart`/`autostartPath` 更新；注册表值真实写入或删除；以 `--silent` 启动时 `Hidden` 窗口、`launchMode=tray`，不显示主窗口也不占任务栏，上次最大化延迟到首次打开时恢复（首次显示前不覆盖 `window-state.json`）。
 - 关联功能：SETTINGS_SAVE_001、WINDOW_CLOSE_001。
 - 风险等级：中
-- 验证方式：开启开关后查询注册表 `Get-ItemProperty 'HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Run' -Name todo-flow` 断言存在；关闭后断言值不存在；在 `/settings/general` 点刷新断言状态徽标与注册表一致。
+- 验证方式：开启开关后查询注册表 `Get-ItemProperty 'HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Run'` 的 `Todo Flow` 值断言存在，开启静默后断言命令行带 `--silent`；关闭后断言值不存在；在 `/settings/general` 点刷新断言状态徽标与注册表一致；以 `--silent` 启动（`window-state.json` 为 `maximised:true`）断言窗口不可见且 `runtime-status.json` 为 `launchMode: "tray"`，再触发单实例唤出断言窗口可见且 `IsZoomed`，`window-state.json` 仍为 `maximised:true`。
 
 ## TRAY_MENU_001
 - FLOW_ID：TRAY_MENU_001

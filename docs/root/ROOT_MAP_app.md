@@ -52,6 +52,6 @@ app/store/changes.go —— outbox 增删查与同步标记（影响增量同步
 app/store/sync_apply.go —— 远端变更应用到本地且不回写 outbox（影响同步结果）（关联 FLOW_ID：SYNC_PULL_001）
 app/sync/engine.go —— 推送/拉取编排、冲突采纳与游标保存（影响同步正确性）（关联 FLOW_ID：SYNC_PUSH_001、SYNC_PULL_001、SYNC_NOW_001）
 app/sync/client.go —— 同步 HTTP 客户端（影响请求协议与错误处理）（关联 FLOW_ID：SYNC_LOGIN_001、SYNC_REGISTER_001、SYNC_DEVICES_001）
-app/platform/desktop.go —— 窗口/托盘/快捷键/开机自启聚合管理（影响桌面交互全局）（关联 FLOW_ID：WINDOW_CLOSE_001、WINDOW_TOGGLE_001、TRAY_MENU_001）
+app/platform/desktop.go —— 窗口/托盘/快捷键/开机自启聚合管理；隐藏启动不套用最大化 StartState 并延迟到首次显示（影响桌面交互全局）（关联 FLOW_ID：WINDOW_CLOSE_001、WINDOW_TOGGLE_001、TRAY_MENU_001、AUTOSTART_001）
 app/platform/shortcuts.go —— 全局快捷键注册、校验与回滚（影响快捷键可用性）（关联 FLOW_ID：SHORTCUT_REGISTER_001）
 app/platform/secret.go —— 凭据文件与 DPAPI 封装（影响 token/密码存储安全）（关联 FLOW_ID：SYNC_LOGIN_001）

@@ -348,3 +348,8 @@ docs/releases/v0.2.63/README.en.md —— v0.2.63 English release notes (publish
 docs/releases/v0.2.63/README.es.md —— v0.2.63 notas de versión en español (publicadas)
 docs/releases/v0.2.63/README.zh-TW.md —— v0.2.63 繁體中文發佈說明（已發佈）
 docs/releases/v0.2.63/README.ja.md —— v0.2.63 日本語リリースノート（公開済み）
+docs/releases/v0.2.64/README.md —— v0.2.64 简体中文发布说明：静默启动保持隐藏（已发布）
+docs/releases/v0.2.64/README.en.md —— v0.2.64 English release notes (published)
+docs/releases/v0.2.64/README.es.md —— v0.2.64 notas de versión en español (publicadas)
+docs/releases/v0.2.64/README.zh-TW.md —— v0.2.64 繁體中文發佈說明（已發佈）
+docs/releases/v0.2.64/README.ja.md —— v0.2.64 日本語リリースノート（公開済み）

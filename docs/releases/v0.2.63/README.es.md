@@ -19,7 +19,9 @@ La función de etiquetas se ha **eliminado por completo**, como pediste: tras ac
 
   **Tareas, listas, secciones, subtareas, fechas y recordatorios no se tocan.**
 
-> Aviso: la limpieza es única e irreversible. Si querías conservar las etiquetas, exporta una copia de seguridad antes de actualizar (Ajustes → Datos → Exportar).
+> **Copia de seguridad antes de actualizar (solo si quieres conservar las etiquetas antiguas)**: abre Ajustes → Datos con v0.2.62 o anterior, pulsa «Crear copia ahora», pulsa «Verificar» sobre ese archivo en la lista de copias y guarda otra copia del archivo `.db` generado (en otra carpeta o en la nube).
+>
+> **Restaurar una copia no devuelve etiquetas utilizables**: al abrir por primera vez, v0.2.63 elimina las etiquetas existentes y sus vínculos con las tareas; restaurar una copia anterior a la actualización en v0.2.63 tampoco recupera etiquetas utilizables: esta versión eliminó la interfaz de etiquetas y su agrupación, así que las etiquetas restauradas no se ven ni se pueden usar. Esta nota no promete ninguna ruta de degradación ni de recuperación.
 
 ## Descargas
 
