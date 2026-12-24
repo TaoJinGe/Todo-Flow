@@ -1,5 +1,5 @@
 <script setup lang="ts">
-// 启动方式：5 种窗口初始状态，与“开机自启”相互独立。
+// 启动方式：5 种窗口初始状态（launch.mode 同时决定从托盘/快捷键打开主窗口时的样式），与“开机自启”相互独立。
 import { computed } from "vue";
 import { useI18n } from "vue-i18n";
 import SectionShell from "../../components/settings/SectionShell.vue";

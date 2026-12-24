@@ -57,7 +57,7 @@ var Items = []Item{
 	// 常规
 	s("general.language", "string", "zh-CN", ScopeSynced, CategoryGeneral),
 	s("general.startAtLogin", "boolean", "false", ScopeLocal, CategoryGeneral),
-	// 开机自启时静默启动：只在托盘出现，不弹主窗口
+	// 静默启动：任何冷启动（含开机自启）都只在托盘出现，不弹主窗口
 	s("general.startupSilent", "boolean", "false", ScopeLocal, CategoryGeneral),
 	restart(s("general.singleInstance", "boolean", "true", ScopeLocal, CategoryGeneral)),
 	s("general.backgroundPersist", "boolean", "true", ScopeLocal, CategoryGeneral),
@@ -69,7 +69,7 @@ var Items = []Item{
 	s("general.checkUpdateOnStart", "boolean", "true", ScopeSynced, CategoryGeneral),
 
 	// 启动方式
-	restart(s("launch.mode", "string", "normal", ScopeLocal, CategoryLaunch)),
+	s("launch.mode", "string", "normal", ScopeLocal, CategoryLaunch),
 
 	// 窗口行为
 	s("window.closeAction", "string", "tray", ScopeLocal, CategoryWindow),

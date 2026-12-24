@@ -36,6 +36,7 @@ func (d *Desktop) ShowWindow() {
 	if d.Window == nil {
 		return
 	}
+	wasHidden := !d.Window.IsVisible()
 	if d.Window.IsMinimised() {
 		d.Window.UnMinimise()
 	}
@@ -44,10 +45,9 @@ func (d *Desktop) ShowWindow() {
 	}
 	d.Window.Show()
 	d.windowShown.Store(true)
-	if d.pendingMaximise {
-		// 静默启动时把"上次最大化"推迟到首次显示，避免创建阶段就显示隐藏窗口。
-		d.Window.Maximise()
-		d.pendingMaximise = false
+	if wasHidden {
+		// 快捷键、托盘点击与单实例唤出都走这里：从隐藏状态打开主窗口时按 launch.mode 套用打开样式。
+		d.applyOpenStyle()
 	}
 	// 首次显示后再补一次窗口图标：此时窗口已可被 EnumWindows 找到，任务栏才能拿到。
 	d.applyWindowIcon()
@@ -57,11 +57,31 @@ func (d *Desktop) ShowWindow() {
 	d.hub.Emit(core.EventVisibility, true)
 }
 
+// applyOpenStyle 把 launch.mode 的窗口状态应用到刚从隐藏状态打开的主窗口。
+func (d *Desktop) applyOpenStyle() {
+	if d.Window == nil {
+		return
+	}
+	st := d.state.load()
+	maximise := openStyleMaximised(d.configuredLaunchMode(), d.settings.Bool("window.restoreLastState"), st)
+	if maximise {
+		if !d.Window.IsMaximised() {
+			d.Window.Maximise()
+		}
+		return
+	}
+	if d.Window.IsMaximised() {
+		d.Window.UnMaximise()
+	}
+}
+
 // HideWindow 隐藏窗口到托盘，不退出进程。
 func (d *Desktop) HideWindow() {
 	if d.Window == nil {
 		return
 	}
+	// 关闭到托盘/隐藏前记下当前窗口状态，下次打开时"恢复上次状态"才拿得到最后关闭时的样式。
+	d.SaveWindowState()
 	d.Window.Hide()
 	d.hub.Emit(core.EventVisibility, false)
 }

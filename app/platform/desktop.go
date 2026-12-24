@@ -38,8 +38,6 @@ type Desktop struct {
 	saveTimer *time.Timer
 	focusWin  *application.WebviewWindow
 
-	// 静默启动时窗口保持隐藏：首次打开时再补上"上次最大化"状态。
-	pendingMaximise bool
 	// 窗口是否至少显示过一次；未显示过时不要用隐藏窗口的临时几何覆盖已保存状态。
 	windowShown atomic.Bool
 
@@ -71,15 +69,21 @@ func (d *Desktop) Language() string {
 	return lang
 }
 
-// LaunchMode 返回启动方式。
-func (d *Desktop) LaunchMode() string {
-	// 开机自启且勾选了静默启动：这次直接进托盘，不弹主窗口
-	if SilentLaunch(os.Args) {
-		return "tray"
-	}
+// configuredLaunchMode 返回设置里保存的 launch.mode 原始值（打开主窗口时的样式来源）。
+func (d *Desktop) configuredLaunchMode() string {
 	mode, err := d.settings.Get("launch.mode")
 	if err != nil || mode == "" {
 		return "normal"
+	}
+	return mode
+}
+
+// LaunchMode 返回本次启动方式：静默启动（--silent 或 general.startupSilent）与 launch.mode=tray 都归为 tray。
+func (d *Desktop) LaunchMode() string {
+	// 只要勾了静默启动（或带 --silent、launch.mode=tray），本次冷启动就只进托盘，不弹主窗口
+	mode := d.configuredLaunchMode()
+	if hiddenStart(SilentLaunch(os.Args), d.settings.Bool(settingsKeyStartupSilent), mode) {
+		return "tray"
 	}
 	return mode
 }
@@ -88,14 +92,13 @@ func (d *Desktop) LaunchMode() string {
 func (d *Desktop) CreateWindow() *application.WebviewWindow {
 	st := d.state.load()
 	hidden := d.LaunchMode() == "tray"
-	width, height, startState, pendingMaximise := resolveWindowStart(
+	width, height, startState := resolveWindowStart(
 		hidden,
 		d.settings.Bool("window.restoreLastState"),
 		st,
 		d.settings.Bool("window.rememberSize"),
-		d.LaunchMode(),
+		d.configuredLaunchMode(),
 	)
-	d.pendingMaximise = pendingMaximise
 	opts := application.WebviewWindowOptions{
 		Name:             "main",
 		Title:            "Todo Flow",

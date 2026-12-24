@@ -2,7 +2,7 @@
 export default {
   sections: {
     general: { title: "General", desc: "Idioma, inicio y ubicación predeterminada" },
-    launch: { title: "Modo de inicio", desc: "Estado de la ventana al iniciar; independiente de iniciar al arrancar" },
+    launch: { title: "Modo de inicio", desc: "Inicio silencioso y estado al abrir la ventana; independiente de iniciar al arrancar" },
     window: { title: "Ventana", desc: "Cerrar, minimizar, siempre visible y cómo aparece" },
     shortcuts: { title: "Atajos", desc: "Atajos globales del sistema y grabación de teclas" },
     appearance: { title: "Apariencia", desc: "Tema, fuente, densidad y tablero" },
@@ -27,7 +27,7 @@ export default {
     "general.restoreLastLocation": "Restaurar última ubicación",
     "general.restoreLastList": "Restaurar última lista",
     "general.checkUpdateOnStart": "Buscar actualizaciones al iniciar",
-    "launch.mode": "Estado de la ventana al iniciar",
+    "launch.mode": "Estado al abrir la ventana principal",
     "window.closeAction": "Al cerrar la ventana",
     "window.minimizeAction": "Al minimizar",
     "window.alwaysOnTop": "Siempre visible",
@@ -114,17 +114,17 @@ export default {
   },
   descriptions: {
     "general.startAtLogin": "Inicia Todo Flow automáticamente al entrar en el sistema",
-  "general.startupSilent": "Al iniciar sesión muestra solo el icono de la bandeja, sin abrir la ventana (requiere «Iniciar al arrancar»)",
+  "general.startupSilent": "Al abrir la app (también al iniciar sesión) muestra solo el icono de la bandeja sin abrir la ventana principal; usa el atajo o haz clic en el icono para mostrarla",
     "general.singleInstance": "Al abrirla de nuevo se activa la ventana existente en lugar de crear un proceso",
     "general.backgroundPersist": "Sigue recibiendo recordatorios y sincronizando al cerrar la ventana principal",
     "general.restoreLastLocation": "Vuelve a la última vista al reabrir la app",
     "general.checkUpdateOnStart": "Comprueba GitHub Releases en silencio al iniciar",
-    "launch.mode": "Elige cómo aparece la ventana al iniciar",
+    "launch.mode": "Elige cómo aparece la ventana principal al abrirla con el atajo o al hacer clic en el icono de la bandeja; el inicio silencioso también usa este estilo",
     "window.closeAction": "Cerrar no tiene por qué salir de la app; puedes reabrirla desde la bandeja o con un atajo",
     "window.minimizeAction": "Adónde va la ventana al pulsar minimizar",
     "window.alwaysOnTop": "Mantiene la ventana por encima de las demás",
     "window.activateOnShow": "La ventana recibe el foco al mostrarse",
-    "window.restoreLastState": "Restaura el último estado maximizado o normal",
+    "window.restoreLastState": "Restaura el último tamaño, posición y estado maximizado de la ventana",
     "window.showOnCurrentMonitor": "Con varios monitores, abre en la pantalla donde está el puntero",
     "shortcuts.enabled": "Si lo desactivas, ningún atajo global responde",
     "shortcuts.global.toggleMain": "Muestra si está oculta y oculta si está delante",
@@ -217,7 +217,7 @@ export default {
     minimizeAction: { taskbar: "Minimizar a la barra de tareas", tray: "Ocultar en la bandeja" },
     launchMode: {
       tray: "Solo en la bandeja", normal: "Ventana normal", maximized: "Maximizada",
-      minimized: "Minimizada", last: "Restaurar último estado",
+      minimized: "Minimizada", last: "Restaurar el estado del último cierre",
     },
     defaultPage: {
       all: "Todas las tareas", board: "Tablero",

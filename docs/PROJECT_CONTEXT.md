@@ -805,3 +805,14 @@ Todo Flow 已具备日常使用的完整功能与可复现验证记录，Windows
   - `app/platform/window_control.go`：`ShowWindow` 首次显示时补做 `Maximise()`；`SaveWindowState` 在窗口从未显示过时直接返回，避免隐藏窗口的临时几何覆盖 `window-state.json`。
 - 验证：`window-state.json` 为 `maximised:true` 时 `--silent` 启动后 `MainWindowHandle=0`、`IsWindowVisible=false`；二次启动单实例唤出后 `IsWindowVisible=true`、`IsZoomed=true`，状态文件保持 `maximised:true`。
 - 教训：排查"隐藏窗口为何可见"时，先看 Wails 创建阶段对 StartState 的处理（最大化/最小化都会调用 ShowWindow），不要只盯 `Hidden` 选项。
+
+## 85. 静默启动对任意冷启动生效 + 打开主窗口样式（2026-12-24，v0.2.65）
+
+- 需求：勾选静默启动后，只要软件没在运行，手动双击/开始菜单/开机自启都只显示托盘图标；按快捷键或点击托盘图标才显示主窗口；`launch.mode`（打开主窗口时的窗口状态）控制呼出时的样式（普通/最大化/恢复上次关闭时的样式），未开静默时也控制启动样式。
+- 实现：
+  - `window_start.go` 新增 `hiddenStart(silentArg, startupSilent, launchMode)`：`--silent`、`general.startupSilent`、`launch.mode=tray` 任一成立就冷启动隐藏；`LaunchMode()` 改用该函数（隐藏时返回 tray）。
+  - `resolveWindowStart` 按 `launch.mode` 决定 StartState：normal 强制普通（不再被上次最大化覆盖）、maximized 最大化、minimized 最小化、last 读取 `window.restoreLastState`+`window-state.json`；hidden 时一律普通 StartState（避免 Wails `ShowWindow(SW_MAXIMIZE)` 露出隐藏窗口）。
+  - `ShowWindow` 记录 `wasHidden := !IsVisible()`；从隐藏状态打开（托盘点击 `ToggleWindow`、快捷键、单实例 `ShowWindow` 共用路径）时调用 `applyOpenStyle`，用 `openStyleMaximised(mode, restoreLast, st)` 决定 Maximise/UnMaximise。`HideWindow` 先 `SaveWindowState`，保证 last 模式的“上次关闭样式”准确。
+  - `launch.mode` 去掉 restart 标记（下一次打开立即生效）；五语言文案更新为“启动时静默启动 / 打开主窗口时的窗口状态 / 恢复上次关闭时的样式”，`window.restoreLastState` 描述改为尺寸/位置/最大化状态的记忆开关。
+- 验证：`general.startupSilent=true` 直接启动（无 `--silent`）→ `MainWindowHandle=0`、`IsWindowVisible=false`、`runtime-status.json` `launchMode=tray`/`silentArg=false`；第二实例唤出（同一 ShowWindow 路径）按模式 normal 非最大化 / maximized 最大化 / last 依 `window-state.json` 恢复；`WM_CLOSE` 隐藏到托盘后再唤出保留最大化。测试后已还原 `general.startupSilent=false`、`launch.mode=normal` 与原始 `window-state.json`。
+- 教训：入口（托盘/快捷键/单实例/启动）共享 `ShowWindow` 时，把窗口打开样式的决定集中在一个纯函数里，避免只改启动路径而遗漏托盘/快捷键；窗口状态必须在隐藏前保存。

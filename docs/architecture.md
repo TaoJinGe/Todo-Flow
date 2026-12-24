@@ -33,9 +33,10 @@
 - 单实例：第二次启动进程立即退出，仅保留一个窗口进程。
 - 托盘初始化：运行时状态文件 `runtime-status.json` 记录 `trayReady=true`。
 - 六个全局快捷键全部注册成功：toggleMain / quickAdd / inbox / today / search / settings。
-- 启动方式 `launch.mode=tray`：启动后无可见窗口；按快捷键可呼出。
+- 静默启动 `general.startupSilent=true`：任意冷启动（手动打开、开机自启）只显示托盘图标，主窗口不可见；按快捷键或点击托盘图标才显示主窗口。
+- 打开样式 `launch.mode`：从隐藏状态呼出（快捷键 / 托盘点击 / 单实例）与普通启动按 `normal` 普通、`maximized` 最大化、`last` 恢复上次关闭样式；`launch.mode=tray` 兼容旧的仅托盘启动。
 - 关闭按钮行为 `window.closeAction=tray`：关闭后窗口隐藏、进程存活。
-- 开机自启：`general.startAtLogin=true` 时注册表 `HKCU\Software\Microsoft\Windows\CurrentVersion\Run\todo-flow` 写入；设为 false 后移除此值。
+- 开机自启：`general.startAtLogin=true` 时注册表 `HKCU\Software\Microsoft\Windows\CurrentVersion\Run\Todo Flow` 写入；设为 false 后移除此值。
 - 双设备同步：使用临时 PostgreSQL 16 实例 + 真实服务端 + 两个独立客户端数据库，验证注册、推送、拉取、跨设备删除墓碑、重复同步幂等全部通过（`scripts/sync-e2e`）。
 - 桌面端同步 UI：在真实服务端注册/登录，设置中心即时切换为已登录状态，设备列表与最后同步时间正确；在 UI 创建任务并点击“立即同步”，PostgreSQL `entities` 查询到任务（已实测）。
 - Docker 配置：官方 `docker compose config`（v5.8.1）解析通过；本机无 Docker 守护进程，容器启动与镜像构建未实测。

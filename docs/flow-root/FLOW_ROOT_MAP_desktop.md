@@ -54,11 +54,11 @@
 - 关联 FLOW_ID：SETTINGS_SAVE_001、SETTINGS_RESET_001、SETTINGS_SEARCH_001、SETTINGS_LANGUAGE_001。
 
 ## 窗口、托盘与全局快捷键
-- 功能域：关闭/隐藏/显示窗口、启动方式、托盘菜单、全局快捷键录制与动作、开机自启、单实例。
-- 功能范围说明：无边框窗口由前端顶栏自绘最小化/最大化/关闭与拖拽区；关闭按钮按 `window.closeAction` 隐藏/退出/询问；托盘菜单可打开、隐藏、快速添加、跳转、同步、检查更新、退出；全局快捷键可切换窗口、打开快速添加、跳转收件箱/今天/搜索/设置；开机自启写系统启动项。
+- 功能域：关闭/隐藏/显示窗口、启动方式与打开主窗口样式、托盘菜单、全局快捷键录制与动作、开机自启、静默启动、单实例。
+- 功能范围说明：无边框窗口由前端顶栏自绘最小化/最大化/关闭与拖拽区；关闭按钮按 `window.closeAction` 隐藏/退出/询问；托盘菜单可打开、隐藏、快速添加、跳转、同步、检查更新、退出；全局快捷键可切换窗口、打开快速添加、跳转收件箱/今天/搜索/设置；`general.startupSilent=true` 时任何冷启动只进托盘，从托盘/快捷键/单实例呼出时按 `launch.mode` 应用窗口样式（普通/最大化/恢复上次关闭样式），托盘点击与快捷键共用 `ToggleWindow → ShowWindow`；开机自启写系统启动项（带 `--silent`）。
 - 对应 FLOW_TREE 文件：`/docs/flow-tree/window-shortcuts.md`
 - 主要入口页面：前端顶栏窗口按钮、托盘图标、`/settings/window`、`/settings/shortcuts`、`/settings/general`。
-- 高影响提示：改变窗口可见性、托盘 tooltip、`window-state.json`、系统启动项和全局快捷键注册；不写任务数据，但快捷键冲突会导致设置回滚或恢复默认组合键。
+- 高影响提示：改变窗口可见性、打开样式、托盘 tooltip、`window-state.json`、系统启动项和全局快捷键注册；不写任务数据，但快捷键冲突会导致设置回滚或恢复默认组合键。
 - 关联 FLOW_ID：WINDOW_CONTROL_001、WINDOW_CLOSE_001、WINDOW_HIDE_001、WINDOW_TOGGLE_001、SHORTCUT_REGISTER_001、SHORTCUT_ACTION_001、AUTOSTART_001、TRAY_MENU_001。
 
 ## 提醒与通知
@@ -69,4 +69,3 @@
 - 高影响提示：写 `reminders.sent`、`reminders.remind_at`、`sync_state` 去重键；触发依赖 `notifications.*` 设置与免打扰时段，不改变任务状态。
 - 关联 FLOW_ID：REMINDER_CREATE_001、REMINDER_DELETE_001、REMINDER_FIRE_001、REMINDER_SNOOZE_001、REMINDER_OVERDUE_001、REMINDER_DIGEST_001、REMINDER_HABIT_001、NOTIFY_TEST_001。
 - Web 客户端链路 —— 浏览器登录/注册、IndexedDB 本地优先任务、离线 outbox、增量 push/pull、Web 设置与桌面专属项隐藏。详见 `/docs/flow-tree/web.md`（影响浏览器端认证、数据一致性、离线与同步）
-

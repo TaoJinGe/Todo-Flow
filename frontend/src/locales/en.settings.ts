@@ -2,7 +2,7 @@
 export default {
   sections: {
     general: { title: "General", desc: "Language, startup and default location" },
-    launch: { title: "Launch mode", desc: "Window state at launch; independent of launch at startup" },
+    launch: { title: "Launch mode", desc: "Silent launch and window state when opening; independent of launch at startup" },
     window: { title: "Window behavior", desc: "Close, minimize, always-on-top and showing" },
     shortcuts: { title: "Shortcuts", desc: "System-wide global shortcuts and key recording" },
     appearance: { title: "Appearance", desc: "Theme, font, density and board display" },
@@ -18,7 +18,7 @@ export default {
   labels: {
     "general.language": "Interface language",
     "general.startAtLogin": "Launch at startup",
-  "general.startupSilent": "Silent launch at startup",
+  "general.startupSilent": "Silent launch",
     "general.singleInstance": "Single instance",
     "general.backgroundPersist": "Keep running in background",
     "general.defaultPage": "Default page",
@@ -27,7 +27,7 @@ export default {
     "general.restoreLastLocation": "Restore last location",
     "general.restoreLastList": "Restore last list",
     "general.checkUpdateOnStart": "Check for updates at startup",
-    "launch.mode": "Window state on launch",
+    "launch.mode": "Window state when opening",
     "window.closeAction": "When closing the window",
     "window.minimizeAction": "When minimizing",
     "window.alwaysOnTop": "Always on top",
@@ -114,17 +114,17 @@ export default {
   },
   descriptions: {
     "general.startAtLogin": "Start Todo Flow automatically after you sign in",
-  "general.startupSilent": "Show only the tray icon at sign-in without opening the window (requires launch at startup)",
+  "general.startupSilent": "When the app opens (including at sign-in), show only the tray icon without opening the main window; use the shortcut or click the tray icon to open it",
     "general.singleInstance": "Launching again activates the existing window instead of a new process",
     "general.backgroundPersist": "Keep receiving reminders and syncing after the main window closes",
     "general.restoreLastLocation": "Return to the last view when the app reopens",
     "general.checkUpdateOnStart": "Silently check GitHub Releases at startup",
-    "launch.mode": "Choose how the window appears at launch",
+    "launch.mode": "Choose how the main window appears when opened with the shortcut or by clicking the tray icon; silent launches also open in this style",
     "window.closeAction": "Closing need not quit the app; reopen it from the tray or a shortcut",
     "window.minimizeAction": "Where the window goes after you click minimize",
     "window.alwaysOnTop": "Keep the window above other windows",
     "window.activateOnShow": "Give the window focus when it appears",
-    "window.restoreLastState": "Restore the last maximized or normal state",
+    "window.restoreLastState": "Restore the last window size, position and maximized state",
     "window.showOnCurrentMonitor": "On multiple displays, open on the screen with the pointer",
     "shortcuts.enabled": "Turning this off disables all global shortcuts",
     "shortcuts.global.toggleMain": "Show when hidden, hide when in front",
@@ -217,7 +217,7 @@ export default {
     minimizeAction: { taskbar: "Minimize to taskbar", tray: "Hide to tray" },
     launchMode: {
       tray: "Tray only", normal: "Normal window", maximized: "Maximized",
-      minimized: "Minimized", last: "Restore last state",
+      minimized: "Minimized", last: "Restore last-closed state",
     },
     defaultPage: {
       all: "All tasks", board: "Board",

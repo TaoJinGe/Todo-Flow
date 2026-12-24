@@ -2,7 +2,7 @@
 export default {
   sections: {
     general: { title: "一般", desc: "言語、起動、既定の表示位置" },
-    launch: { title: "起動方法", desc: "起動時のウィンドウ状態。自動起動とは別の設定です" },
+    launch: { title: "起動方法", desc: "サイレント起動とメインウィンドウを開くときの状態。自動起動とは別の設定です" },
     window: { title: "ウィンドウの動作", desc: "閉じる、最小化、最前面、呼び出しの動作" },
     shortcuts: { title: "ショートカット", desc: "システム全体のグローバルショートカットとキー記録" },
     appearance: { title: "外観", desc: "テーマ、フォント、密度、ボード表示" },
@@ -27,7 +27,7 @@ export default {
     "general.restoreLastLocation": "前回の場所を復元",
     "general.restoreLastList": "前回のリストを復元",
     "general.checkUpdateOnStart": "起動時に更新を確認",
-    "launch.mode": "起動時のウィンドウ状態",
+    "launch.mode": "メインウィンドウを開くときの状態",
     "window.closeAction": "閉じるボタンを押したとき",
     "window.minimizeAction": "最小化したとき",
     "window.alwaysOnTop": "常に最前面",
@@ -114,17 +114,17 @@ export default {
   },
   descriptions: {
     "general.startAtLogin": "ログイン後に Todo Flow を自動で起動します",
-  "general.startupSilent": "サインイン時はトレイアイコンだけを表示し、ウィンドウを開きません（「自動起動」が前提）",
+  "general.startupSilent": "アプリを開くとき（ログイン時の自動起動を含む）はトレイアイコンのみ表示し、メインウィンドウを開きません。ショートカットまたはトレイアイコンのクリックで表示します",
     "general.singleInstance": "再度起動すると、新しいプロセスではなく既存のウィンドウを表示します",
     "general.backgroundPersist": "メインウィンドウを閉じてもリマインダーと同期を続けます",
     "general.restoreLastLocation": "アプリを開き直したときに前回の表示に戻ります",
     "general.checkUpdateOnStart": "起動後に GitHub Releases を静かに確認します",
-    "launch.mode": "起動時のウィンドウの表示方法を選びます",
+    "launch.mode": "ショートカットまたはトレイアイコンのクリックでメインウィンドウを開くときの表示方法を選びます。サイレント起動時もこの状態で開きます",
     "window.closeAction": "ウィンドウを閉じても終了しない場合、トレイやショートカットから呼び出せます",
     "window.minimizeAction": "最小化ボタンを押した後のウィンドウの行き先",
     "window.alwaysOnTop": "常に他のウィンドウより前面に表示します",
     "window.activateOnShow": "表示したときに自動でフォーカスします",
-    "window.restoreLastState": "前回の最大化 / 通常状態を復元します",
+    "window.restoreLastState": "前回のウィンドウサイズ・位置・最大化状態を復元します",
     "window.showOnCurrentMonitor": "マルチモニターではマウスがある画面に表示します",
     "shortcuts.enabled": "オフにするとすべてのグローバルショートカットが反応しなくなります",
     "shortcuts.global.toggleMain": "非表示なら表示、前面なら非表示にします",
@@ -217,7 +217,7 @@ export default {
     minimizeAction: { taskbar: "タスクバーに最小化", tray: "トレイに隠す" },
     launchMode: {
       tray: "トレイのみ", normal: "通常ウィンドウ", maximized: "最大化",
-      minimized: "最小化", last: "前回の状態を復元",
+      minimized: "最小化", last: "前回閉じたときの状態を復元",
     },
     defaultPage: {
       all: "すべてのタスク", board: "ボード",

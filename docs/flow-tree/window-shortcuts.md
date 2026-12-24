@@ -2,7 +2,7 @@
 
 > 对应 FLOW_ROOT_MAP：`/docs/flow-root/FLOW_ROOT_MAP_desktop.md`（窗口、托盘与全局快捷键）。
 > 覆盖页面：系统窗口标题栏、托盘图标菜单、`/settings/window`、`/settings/shortcuts`、`/settings/general`。
-> 事实来源：`app/platform/{desktop,tray,shortcuts,autostart,state}.go`、`app/service/desktop_service.go`、`shortcuts_guard.go`、`frontend/src/views/settings/{SettingsWindow,SettingsShortcuts,SettingsGeneral}.vue`、`frontend/src/components/settings/ShortcutRecorder.vue`、`frontend/src/composables/useAppBootstrap.ts`。
+> 事实来源：`app/platform/{desktop,desktop_apply,window_control,window_start,tray,shortcuts,autostart,state}.go`、`app/service/desktop_service.go`、`shortcuts_guard.go`、`frontend/src/views/settings/{SettingsWindow,SettingsShortcuts,SettingsGeneral,SettingsLaunch}.vue`、`frontend/src/components/settings/ShortcutRecorder.vue`、`frontend/src/composables/useAppBootstrap.ts`。
 > 约定：窗口/快捷键为桌面端原生能力，没有 HTTP 入口；`window-state.json` 保存窗口几何。本文件 ≤300 行。
 
 ## WINDOW_CLOSE_001
@@ -14,7 +14,7 @@
 - 前端函数或事件：`close()` → `platform.desktop.closeWindow()` → `Desktop.CloseRequest()`；`events.on('app:close-request')` → `ui.askConfirm` → `platform.desktop.quit()` 或 `platform.desktop.hideWindow()`。
 - API/后端入口：`DesktopService.CloseWindow` 复用 `Desktop.handleCloseRequest()`；前端确认后调用 `DesktopService.Quit`/`HideWindow`。
 - 后端核心文件：`app/platform/desktop.go`（`CloseRequest`/`registerWindowEvents`/`handleCloseRequest`/`RequestQuit`）、`app/service/desktop_service.go`。
-- 数据影响：读取 `settings` 的 `window.closeAction`/`general.backgroundPersist`；不写业务表；退出时保存 `window-state.json`（x/y/width/height/maximised）。
+- 数据影响：读取 `settings` 的 `window.closeAction`/`general.backgroundPersist`；不写业务表；退出或隐藏到托盘时保存 `window-state.json`（x/y/width/height/maximised）。
 - 状态变化：`Desktop.quitting` 置位；窗口隐藏或进程退出；`app:visibility(false)`；`general.backgroundPersist=false` 时直接退出，`window.closeAction=quit` 退出、`ask` 发 `app:close-request`、默认隐藏。
 - 关联功能：WINDOW_CONTROL_001、WINDOW_HIDE_001、WINDOW_TOGGLE_001、SETTINGS_SAVE_001。
 - 风险等级：中
@@ -52,18 +52,18 @@
 
 ## WINDOW_TOGGLE_001
 - FLOW_ID：WINDOW_TOGGLE_001
-- 功能名称：用全局快捷键或托盘点击切换主窗口显隐
+- 功能名称：用全局快捷键或托盘点击切换主窗口显隐（从隐藏状态打开时按 launch.mode 套用打开样式）
 - 入口页面：任意桌面场景；默认快捷键 `Ctrl+Shift+Space`；托盘图标左键。
 - 触发点：全局快捷键 `toggleMain`；托盘 `OnClick`。
 - 前端文件：无直接前端调用；前端通过 `app:visibility` 事件同步 `ui.windowHidden`。
 - 前端函数或事件：`useAppBootstrap` 的 `events.on('app:visibility')`。
 - API/后端入口：`Desktop.ToggleWindow()`（`app/platform/shortcuts.go` 注册的 handler）。
-- 后端核心文件：`app/platform/shortcuts.go`、`app/platform/tray.go`、`app/platform/desktop.go`（`ToggleWindow`/`ShowWindow`）。
-- 数据影响：读取 `settings` 的 `window.showOnCurrentMonitor`/`window.activateOnShow`；不写业务表；显示时按设置移动、聚焦。
-- 状态变化：窗口可见/隐藏切换；`app:visibility(true/false)`；`ui.windowHidden` 同步；托盘 tooltip 保留。
-- 关联功能：SHORTCUT_ACTION_001、WINDOW_HIDE_001、TRAY_MENU_001。
+- 后端核心文件：`app/platform/shortcuts.go`、`app/platform/tray.go`、`app/platform/desktop.go`（`ToggleWindow`）、`app/platform/window_control.go`（`ShowWindow`/`HideWindow`/`applyOpenStyle`）、`app/platform/window_start.go`（`openStyleMaximised`）。
+- 数据影响：读取 `settings` 的 `window.showOnCurrentMonitor`/`window.activateOnShow`/`launch.mode`/`window.restoreLastState` 与 `window-state.json`；不写业务表；隐藏到托盘前写入 `window-state.json`。
+- 状态变化：窗口可见/隐藏切换；`app:visibility(true/false)`；`ui.windowHidden` 同步；从隐藏状态打开时按 `launch.mode` 决定普通/最大化/上次关闭样式（normal 忽略上次最大化，maximized 强制最大化，last 取 `window.restoreLastState` + `window-state.json`，tray/minimized 按 last 处理）；托盘 tooltip 保留。
+- 关联功能：SHORTCUT_ACTION_001、WINDOW_HIDE_001、TRAY_MENU_001、AUTOSTART_001。
 - 风险等级：中
-- 验证方式：按 `Ctrl+Shift+Space` 断言窗口隐藏，再按一次断言显示并聚焦；窗口可见且已聚焦时按快捷键断言隐藏；用托盘图标点击重复同样断言；切换 `window.activateOnShow=false` 后断言显示但不抢焦点。
+- 验证方式：按 `Ctrl+Shift+Space` 断言窗口隐藏，再按一次断言显示并聚焦；窗口可见且已聚焦时按快捷键断言隐藏；用托盘图标点击重复同样断言；切换 `window.activateOnShow=false` 后断言显示但不抢焦点；设置 `launch.mode=normal/maximized/last` 后从隐藏状态呼出，断言 `IsZoomed` 分别为 false/true/（按 `window-state.json` 的 maximised），并断言托盘点击与快捷键结果一致。
 
 ## SHORTCUT_REGISTER_001
 - FLOW_ID：SHORTCUT_REGISTER_001
@@ -97,18 +97,18 @@
 
 ## AUTOSTART_001
 - FLOW_ID：AUTOSTART_001
-- 功能名称：开启/关闭开机自启与静默启动（--silent 只进托盘）
-- 入口页面：`/settings/general` 的“开机自启”开关。
+- 功能名称：开启/关闭开机自启与静默启动（任何冷启动只进托盘）
+- 入口页面：`/settings/general` 的“开机自启 / 启动时静默启动”开关；`/settings/launch` 的“启动时静默启动”开关（同一设置键）。
 - 触发点：SettingToggle 切换；设置页挂载时读取真实自启状态。
-- 前端文件：`frontend/src/views/settings/SettingsGeneral.vue`、`frontend/src/components/settings/SettingToggle.vue`、`frontend/src/stores/settings.ts`。
-- 前端函数或事件：`save('general.startAtLogin', 'true'/'false')`；`refreshInfo()` → `platform.desktop.info()` 读取 `autostart`/`autostartPath`。
+- 前端文件：`frontend/src/views/settings/SettingsGeneral.vue`、`frontend/src/views/settings/SettingsLaunch.vue`、`frontend/src/components/settings/SettingToggle.vue`、`frontend/src/stores/settings.ts`。
+- 前端函数或事件：`save('general.startAtLogin', 'true'/'false')`、`save('general.startupSilent', 'true'/'false')`；`refreshInfo()` → `platform.desktop.info()` 读取 `autostart`/`autostartPath`。
 - API/后端入口：Wails `SettingsService.SetMany` → `Desktop.Apply` → `Desktop.applyAutostart()`。
 - 后端核心文件：`app/platform/autostart.go`、`app/platform/autostart_windows.go`、`app/platform/desktop.go`、`app/platform/window_control.go`、`app/service/settings_service.go`；Windows 注册表 `HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Run\\Todo Flow`。
 - 数据影响：写 `settings` 的 `general.startAtLogin`/`general.startupSilent`（ScopeLocal，不写 `changes`）；系统启动项增加/移除（开启静默时命令带 `--silent`）。
-- 状态变化：`settings.values['general.startAtLogin']`/`['general.startupSilent']` 更新；`AppInfo.autostart`/`autostartPath` 更新；注册表值真实写入或删除；以 `--silent` 启动时 `Hidden` 窗口、`launchMode=tray`，不显示主窗口也不占任务栏，上次最大化延迟到首次打开时恢复（首次显示前不覆盖 `window-state.json`）。
+- 状态变化：`settings.values['general.startAtLogin']`/`['general.startupSilent']` 更新；`AppInfo.autostart`/`autostartPath` 更新；注册表值真实写入或删除。`general.startupSilent=true` 时任何冷启动（手动双击、开始菜单、开机自启、`--silent`）都 `Hidden` 窗口、`launchMode=tray`，不显示主窗口也不占任务栏，与 `general.startAtLogin` 无关；从隐藏状态呼出时按 `launch.mode` 套用打开样式（见 WINDOW_TOGGLE_001），首次显示前不覆盖 `window-state.json`。`launch.mode=tray` 仍作为旧的仅托盘启动方式兼容保留。
 - 关联功能：SETTINGS_SAVE_001、WINDOW_CLOSE_001。
 - 风险等级：中
-- 验证方式：开启开关后查询注册表 `Get-ItemProperty 'HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Run'` 的 `Todo Flow` 值断言存在，开启静默后断言命令行带 `--silent`；关闭后断言值不存在；在 `/settings/general` 点刷新断言状态徽标与注册表一致；以 `--silent` 启动（`window-state.json` 为 `maximised:true`）断言窗口不可见且 `runtime-status.json` 为 `launchMode: "tray"`，再触发单实例唤出断言窗口可见且 `IsZoomed`，`window-state.json` 仍为 `maximised:true`。
+- 验证方式：开启开关后查询注册表 `Get-ItemProperty 'HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Run'` 的 `Todo Flow` 值断言存在，开启静默后断言命令行带 `--silent`；关闭后断言值不存在；在 `/settings/general` 点刷新断言状态徽标与注册表一致；设置 `general.startupSilent=true` 后不带参数启动 `todoflow.exe`，断言窗口不可见（`MainWindowHandle=0`）且 `runtime-status.json` 为 `launchMode: "tray"`、`silentArg: false`、`trayReady: true`；再触发单实例唤出，断言窗口可见且按 `launch.mode` 应用样式，`window-state.json` 在首次显示前不被覆盖。
 
 ## TRAY_MENU_001
 - FLOW_ID：TRAY_MENU_001

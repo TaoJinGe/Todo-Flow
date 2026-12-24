@@ -16,6 +16,7 @@
 
 | 版本 | 发布日期 | 说明 |
 | --- | --- | --- |
+| [v0.2.65](https://github.com/TaoJinGe/todo-flow/releases/tag/v0.2.65) | 2026-12-24 | 静默启动对任意冷启动生效，窗口样式用于呼出主窗口 |
 | [v0.2.64](https://github.com/TaoJinGe/todo-flow/releases/tag/v0.2.64) | 2026-12-24 | 静默启动不再弹出主窗口与任务栏按钮 |
 | [v0.2.63](https://github.com/TaoJinGe/todo-flow/releases/tag/v0.2.63) | 2026-12-15 | 彻底移除标签功能 |
 | [v0.2.62](https://github.com/TaoJinGe/todo-flow/releases/tag/v0.2.62) | 2026-12-15 | 详情页恢复标签编辑 |

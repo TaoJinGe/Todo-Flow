@@ -2,7 +2,7 @@
 export default {
   sections: {
     general: { title: "一般", desc: "語言、啟動與預設開啟位置" },
-    launch: { title: "啟動方式", desc: "軟體啟動後的視窗狀態，與開機時自動啟動各自獨立" },
+    launch: { title: "啟動方式", desc: "靜默啟動與開啟主視窗時的視窗狀態，與開機時自動啟動各自獨立" },
     window: { title: "視窗行為", desc: "關閉、最小化、置頂與呼出行為" },
     shortcuts: { title: "快速鍵", desc: "系統級全域快速鍵與按鍵錄製" },
     appearance: { title: "外觀", desc: "主題、字型、密度與看板顯示" },
@@ -18,7 +18,7 @@ export default {
   labels: {
     "general.language": "介面語言",
     "general.startAtLogin": "開機時自動啟動",
-  "general.startupSilent": "開機時靜默啟動",
+  "general.startupSilent": "啟動時靜默啟動",
     "general.singleInstance": "單一執行個體",
     "general.backgroundPersist": "關閉視窗後於背景常駐",
     "general.defaultPage": "預設開啟頁面",
@@ -27,7 +27,7 @@ export default {
     "general.restoreLastLocation": "還原上次瀏覽位置",
     "general.restoreLastList": "還原上次開啟的清單",
     "general.checkUpdateOnStart": "啟動時檢查更新",
-    "launch.mode": "啟動後的視窗狀態",
+    "launch.mode": "開啟主視窗時的視窗狀態",
     "window.closeAction": "點選關閉按鈕時",
     "window.minimizeAction": "最小化時",
     "window.alwaysOnTop": "視窗置頂",
@@ -114,17 +114,17 @@ export default {
   },
   descriptions: {
     "general.startAtLogin": "登入系統後自動啟動 Todo Flow",
-  "general.startupSilent": "登入系統時只顯示托盤圖示，不自動彈出主視窗（需先開啟「開機時自動啟動」）",
+  "general.startupSilent": "開啟軟體（含開機自啟）時只顯示托盤圖示，不自動彈出主視窗；按快捷鍵或點擊托盤圖示才顯示主視窗",
     "general.singleInstance": "重複啟動時啟用既有視窗，而不是新開程序",
     "general.backgroundPersist": "關閉主視窗後繼續接收提醒與同步",
     "general.restoreLastLocation": "重新開啟軟體時回到上次的檢視",
     "general.checkUpdateOnStart": "啟動後於背景檢查 GitHub Releases",
-    "launch.mode": "選擇啟動時視窗顯示方式",
+    "launch.mode": "選擇按快捷鍵或點擊托盤圖示開啟主視窗時的顯示方式；靜默啟動時也依此樣式開啟",
     "window.closeAction": "關閉視窗不等於結束軟體，可從系統匣或快速鍵呼出",
     "window.minimizeAction": "點選最小化按鈕後視窗的去向",
     "window.alwaysOnTop": "視窗一律位於其他視窗上方",
     "window.activateOnShow": "呼出視窗時自動取得焦點",
-    "window.restoreLastState": "還原上次最大化 / 一般視窗狀態",
+    "window.restoreLastState": "還原上次視窗尺寸、位置與最大化狀態",
     "window.showOnCurrentMonitor": "多螢幕時在滑鼠所在的螢幕呼出",
     "shortcuts.enabled": "關閉後所有全域快速鍵停止回應",
     "shortcuts.global.toggleMain": "隱藏時呼出，在前景時隱藏",
@@ -217,7 +217,7 @@ export default {
     minimizeAction: { taskbar: "最小化到工作列", tray: "隱藏至系統匣" },
     launchMode: {
       tray: "僅在系統匣執行", normal: "一般視窗", maximized: "最大化視窗",
-      minimized: "最小化視窗", last: "還原上次視窗狀態",
+      minimized: "最小化視窗", last: "還原上次關閉時的樣式",
     },
     defaultPage: {
       all: "全部任務", board: "看板",
