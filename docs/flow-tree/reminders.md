@@ -2,7 +2,7 @@
 
 > 对应 FLOW_ROOT_MAP：`/docs/flow-root/FLOW_ROOT_MAP_desktop.md`（提醒与通知）。
 > 覆盖页面：任务详情“提醒”区、`/settings/notifications`、应用内提醒 toast、系统通知。
-> 事实来源：`frontend/src/components/task/ReminderList.vue`、`frontend/src/views/settings/SettingsNotifications.vue`、`frontend/src/composables/useAppBootstrap.ts`、`app/reminder/scheduler.go`、`app/store/tasks_reminders.go`、`app/platform/{desktop,notify,autostart}.go`、`app/service/desktop_service.go`。
+> 事实来源：`frontend/src/components/task/ReminderList.vue`、`frontend/src/views/settings/SettingsNotifications.vue`、`frontend/src/composables/useAppBootstrap.ts`、`app/reminder/{scheduler,notification_text}.go`、`app/store/tasks_reminders.go`、`app/platform/{desktop,notify,autostart,i18n}.go`、`app/service/desktop_service.go`。
 > 约定：提醒的创建/删除走 Wails 绑定；触发是桌面端后台调度，没有前端定时器。本文件 ≤300 行。
 
 ## REMINDER_CREATE_001
@@ -73,12 +73,12 @@
 - 前端文件：无（前端只显示系统通知）。
 - 前端函数或事件：无。
 - API/后端入口：`Scheduler.fireOverdueReminders()`。
-- 后端核心文件：`app/reminder/scheduler.go`、`app/platform/desktop.go`（`Notify`）。
+- 后端核心文件：`app/reminder/scheduler.go`、`app/reminder/notification_text.go`、`app/platform/desktop.go`（`Notify`）、`app/platform/i18n.go`（`overdueTitle`/`moreTasks`）。
 - 数据影响：读 `tasks`（未删除、无父任务、status='todo'、`due_date < 今天`）；写 `sync_state` 键 `overdue:<YYYY-MM-DD>` 去重；不写 `changes`。
-- 状态变化：当天首次 tick 发一次通知，内容受 `notifications.hideContent` 影响；`sync_state` 标记后当天不再重复。
+- 状态变化：当天首次 tick 发一次通知；标题「逾期任务」，正文按到期先后逐行列出最多 3 条任务标题，超出追加「另有 N 条」；`notifications.hideContent=true` 时只保留分类标题与通用正文；`sync_state` 标记后当天不再重复。
 - 关联功能：REMINDER_DIGEST_001、SETTINGS_SAVE_001、STATS_OVERVIEW_001。
 - 风险等级：低
-- 验证方式：创建一个昨天到期的未完成任务，开启 `notifications.overdue`，重启应用后断言收到一次逾期通知；检查 `sync_state` 存在 `overdue:<今天>` 且值为 1；同日再次 tick 断言不重复。
+- 验证方式：创建 4 个昨天到期的未完成任务，开启 `notifications.overdue`，重启应用后断言收到一次逾期通知，标题「逾期任务」、正文前三行依次为任务标题并带「另有 1 条」；检查 `sync_state` 存在 `overdue:<今天>` 且值为 1；同日再次 tick 断言不重复；`go test ./app/reminder -run TestOverdueNotificationListsTaskTitles`。
 
 ## REMINDER_DIGEST_001
 - FLOW_ID：REMINDER_DIGEST_001
@@ -88,12 +88,12 @@
 - 前端文件：`frontend/src/views/settings/SettingsNotifications.vue`、`frontend/src/components/settings/SettingToggle.vue`、`SettingText.vue`。
 - 前端函数或事件：设置保存走 `SETTINGS_SAVE_001`；无独立前端动作。
 - API/后端入口：`Scheduler.fireDailyDigest()`。
-- 后端核心文件：`app/reminder/scheduler.go`、`app/platform/desktop.go`（`Notify`）。
+- 后端核心文件：`app/reminder/scheduler.go`、`app/reminder/notification_text.go`、`app/platform/desktop.go`（`Notify`）、`app/platform/i18n.go`（`dailyTitle`/`moreTasks`）。
 - 数据影响：读 `tasks`（未删除、无父任务、todo、`due_date <= 今天`）；写 `sync_state` 键 `digest:<YYYY-MM-DD>`；不写 `changes`。
-- 状态变化：达标当天发送一次摘要通知；`hideContent` 开启时不显示数量；`sync_state` 标记防重。
+- 状态变化：达标当天发送一次摘要通知；标题「今日待办」，正文逐行列出当天及逾期任务的前 3 条标题，超出追加「另有 N 条」；`hideContent` 开启时不显示任务名；`sync_state` 标记防重。
 - 关联功能：REMINDER_OVERDUE_001、SETTINGS_SAVE_001。
 - 风险等级：低
-- 验证方式：开启每日摘要并把时间设为当前时间前 1 分钟，断言下一轮 tick 收到摘要通知；检查 `sync_state` 的 `digest:<今天>`；同日重复 tick 断言不重复；关闭开关断言不再发送。
+- 验证方式：开启每日摘要并把时间设为当前时间前 1 分钟，创建今日到期的任务，断言下一轮 tick 收到摘要通知，标题「今日待办」且正文包含该任务标题；检查 `sync_state` 的 `digest:<今天>`；同日重复 tick 断言不重复；关闭开关断言不再发送；`go test ./app/reminder -run TestDailyDigestNotificationListsTaskTitles`。
 
 ## REMINDER_HABIT_001
 - FLOW_ID：REMINDER_HABIT_001

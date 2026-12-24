@@ -816,3 +816,14 @@ Todo Flow 已具备日常使用的完整功能与可复现验证记录，Windows
   - `launch.mode` 去掉 restart 标记（下一次打开立即生效）；五语言文案更新为“启动时静默启动 / 打开主窗口时的窗口状态 / 恢复上次关闭时的样式”，`window.restoreLastState` 描述改为尺寸/位置/最大化状态的记忆开关。
 - 验证：`general.startupSilent=true` 直接启动（无 `--silent`）→ `MainWindowHandle=0`、`IsWindowVisible=false`、`runtime-status.json` `launchMode=tray`/`silentArg=false`；第二实例唤出（同一 ShowWindow 路径）按模式 normal 非最大化 / maximized 最大化 / last 依 `window-state.json` 恢复；`WM_CLOSE` 隐藏到托盘后再唤出保留最大化。测试后已还原 `general.startupSilent=false`、`launch.mode=normal` 与原始 `window-state.json`。
 - 教训：入口（托盘/快捷键/单实例/启动）共享 `ShowWindow` 时，把窗口打开样式的决定集中在一个纯函数里，避免只改启动路径而遗漏托盘/快捷键；窗口状态必须在隐藏前保存。
+
+## 86. 逾期/每日摘要通知列出具体任务（2026-12-25，v0.2.66）
+
+- 现象：右下角通知带「滴」声，但只显示「Todo Flow / 任务提醒 · 3」，看不出是哪几条任务。
+- 根因：这是每日逾期提醒 `fireOverdueReminders`：只统计数量，标题用 `notifyTitle`，正文拼成 `reminderTitle · N`；每日摘要 `fireDailyDigest` 同理。Windows 通知数据库 `wpndatabase.db` 中查到对应 Toast（标题 `Todo Flow`、正文 `任务提醒 · 3`）。
+- 修复：
+  - 新增 `app/reminder/notification_text.go`：`taskListNotification()` 生成标题与正文（最多 3 条任务标题，逐行；超出追加「另有 N 条」；`hideContent` 时只留分类标题与通用正文）；`dueTaskTitles(op, today, wantTitles)` 查总数与前 3 条（`ORDER BY due_date ASC, created_at ASC`）。
+  - `fireOverdueReminders` 标题 `overdueTitle`（逾期任务）、`fireDailyDigest` 标题 `dailyTitle`（今日待办）；`i18n.go` 五语言补 `overdueTitle`/`moreTasks`。
+  - 到期任务提醒与习惯提醒本来就带任务名/习惯名，未改。
+- 验证：单测 3 个新增通过；真实 Toast 通过临时开启每日摘要（00:00）触发，`wpndatabase.db` 新增「逾期任务」与「今日待办」两条，正文逐行为 3 条任务标题（多行 CDATA）。测试后恢复设置/窗口状态并删除 `sync_state` 的 `overdue:2026-12-25`/`digest:2026-12-25`。
+- 教训：通知文案必须包含“是哪一条”的具体标识；只报数量的每日提醒要列标题，同时保留 `hideContent` 脱敏路径。

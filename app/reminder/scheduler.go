@@ -84,17 +84,11 @@ func (s *Scheduler) fireOverdueReminders() {
 	if s.getState(key) == "1" {
 		return
 	}
-	var count int
-	if err := s.db.SQL.QueryRow(`SELECT COUNT(*) FROM tasks WHERE deleted_at='' AND parent_id=''
-		AND status='todo' AND due_date <> '' AND due_date < ?`, today).Scan(&count); err != nil {
-		return
-	}
-	if count > 0 {
-		body := platform.Tr(s.notifier.Language(), "reminderTitle")
-		if !s.settings.Bool("notifications.hideContent") {
-			body = body + " · " + itoa(count)
-		}
-		s.notifier.Notify(platform.Tr(s.notifier.Language(), "notifyTitle"), body)
+	hideContent := s.settings.Bool("notifications.hideContent")
+	titles, total := s.dueTaskTitles("<", today, !hideContent)
+	if total > 0 {
+		title, body := taskListNotification(s.notifier.Language(), "overdueTitle", titles, total, hideContent)
+		s.notifier.Notify(title, body)
 	}
 	s.setState(key, "1")
 }
@@ -153,17 +147,11 @@ func (s *Scheduler) fireDailyDigest() {
 	if s.getState(key) == "1" {
 		return
 	}
-	var count int
-	if err := s.db.SQL.QueryRow(`SELECT COUNT(*) FROM tasks WHERE deleted_at='' AND parent_id='' AND status='todo'
-		AND due_date <> '' AND due_date <= ?`, today).Scan(&count); err != nil {
-		return
-	}
-	if count > 0 {
-		body := platform.Tr(s.notifier.Language(), "dailyTitle")
-		if !s.settings.Bool("notifications.hideContent") {
-			body = body + " · " + itoa(count)
-		}
-		s.notifier.Notify(platform.Tr(s.notifier.Language(), "notifyTitle"), body)
+	hideContent := s.settings.Bool("notifications.hideContent")
+	titles, total := s.dueTaskTitles("<=", today, !hideContent)
+	if total > 0 {
+		title, body := taskListNotification(s.notifier.Language(), "dailyTitle", titles, total, hideContent)
+		s.notifier.Notify(title, body)
 	}
 	s.setState(key, "1")
 }

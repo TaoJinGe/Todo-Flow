@@ -22,7 +22,7 @@ app/core/ —— 跨模块共享运行时能力（影响服务间事件广播）
 app/db/ —— SQLite 连接、PRAGMA 与版本化迁移（影响本地数据层）
 app/model/ —— 领域数据结构与输入 DTO（影响前后端绑定契约）
 app/platform/ —— 窗口、托盘、快捷键、自启、通知、凭据等原生能力（影响所有平台行为）
-app/reminder/ —— 本地提醒调度器（影响任务提醒、每日摘要、习惯提醒）
+app/reminder/ —— 本地提醒调度器与通知文案（影响任务提醒、每日摘要、逾期提醒、习惯提醒；逾期/摘要正文列具体任务标题）
 app/repeat/ —— 重复任务下次日期计算（影响重复任务生成）
 app/service/ —— 暴露给前端的 Wails 绑定服务（影响全部页面 API）
 app/settings/ —— 设置项权威 schema（影响全部设置键与默认值）
@@ -56,5 +56,7 @@ app/platform/desktop.go —— 窗口/托盘/快捷键/开机自启聚合管理�
 app/platform/window_start.go —— 初始尺寸/启动状态与打开样式纯函数（hiddenStart、resolveWindowStart、openStyleMaximised）（影响静默启动与呼出样式）（关联 FLOW_ID：AUTOSTART_001、WINDOW_TOGGLE_001）
 app/platform/window_control.go —— 窗口显示/隐藏/切换与 window-state.json 保存；打开时应用 launch.mode 样式（影响窗口呼出与状态恢复）
 app/platform/desktop_apply.go —— 设置变更即时生效（置顶、缩放、快捷键、托盘语言、自启）与启动应用
+app/reminder/notification_text.go —— 逾期/每日摘要通知文案：按到期顺序列最多 3 条任务标题 + 另有 N 条；hideContent 脱敏（影响通知内容）（关联 FLOW_ID：REMINDER_OVERDUE_001、REMINDER_DIGEST_001）
+app/platform/i18n.go —— 系统级通知/托盘多语言文本（含 overdueTitle、moreTasks 等）（影响通知与托盘文案）
 app/platform/shortcuts.go —— 全局快捷键注册、校验与回滚（影响快捷键可用性）（关联 FLOW_ID：SHORTCUT_REGISTER_001）
 app/platform/secret.go —— 凭据文件与 DPAPI 封装（影响 token/密码存储安全）（关联 FLOW_ID：SYNC_LOGIN_001）

@@ -181,4 +181,67 @@ func TestHabitReminderOnce(t *testing.T) {
 	}
 }
 
+func TestOverdueNotificationListsTaskTitles(t *testing.T) {
+	e := setup(t)
+	due := util.AddDays(util.Today(), -1)
+	for _, name := range []string{"逾期A", "逾期B", "逾期C", "逾期D"} {
+		if _, err := e.tasks.Create(model.TaskInput{Title: str(name), DueDate: &due}, true); err != nil {
+			t.Fatalf("create: %v", err)
+		}
+	}
+	fake := &fakeNotifier{}
+	s := New(e.db, fake, e.settings, e.changes, core.NewHub())
+	s.tick()
+	if len(fake.titles) != 1 {
+		t.Fatalf("expected one notification, got %d", len(fake.titles))
+	}
+	if fake.titles[0] != "逾期任务" {
+		t.Fatalf("unexpected title: %q", fake.titles[0])
+	}
+	want := "逾期A\n逾期B\n逾期C\n另有 1 条"
+	if fake.bodies[0] != want {
+		t.Fatalf("unexpected body:\n%s\nwant:\n%s", fake.bodies[0], want)
+	}
+}
+
+func TestDailyDigestNotificationListsTaskTitles(t *testing.T) {
+	e := setup(t)
+	_ = e.settings.Set("notifications.overdue", "false")
+	_ = e.settings.Set("notifications.dailyDigest", "true")
+	_ = e.settings.Set("notifications.dailyDigestTime", "00:00")
+	yesterday := util.AddDays(util.Today(), -1)
+	today := util.Today()
+	_, _ = e.tasks.Create(model.TaskInput{Title: str("昨天任务"), DueDate: &yesterday}, true)
+	_, _ = e.tasks.Create(model.TaskInput{Title: str("今天任务"), DueDate: &today}, true)
+	fake := &fakeNotifier{}
+	s := New(e.db, fake, e.settings, e.changes, core.NewHub())
+	s.tick()
+	if len(fake.titles) != 1 {
+		t.Fatalf("expected one notification, got %d", len(fake.titles))
+	}
+	if fake.titles[0] != "今日待办" {
+		t.Fatalf("unexpected title: %q", fake.titles[0])
+	}
+	want := "昨天任务\n今天任务"
+	if fake.bodies[0] != want {
+		t.Fatalf("unexpected body %q, want %q", fake.bodies[0], want)
+	}
+}
+
+func TestOverdueNotificationHidesContent(t *testing.T) {
+	e := setup(t)
+	_ = e.settings.Set("notifications.hideContent", "true")
+	due := util.AddDays(util.Today(), -1)
+	_, _ = e.tasks.Create(model.TaskInput{Title: str("隐藏的任务"), DueDate: &due}, true)
+	fake := &fakeNotifier{}
+	s := New(e.db, fake, e.settings, e.changes, core.NewHub())
+	s.tick()
+	if len(fake.titles) != 1 || fake.titles[0] != "逾期任务" {
+		t.Fatalf("unexpected titles: %+v", fake.titles)
+	}
+	if fake.bodies[0] != "Todo Flow" {
+		t.Fatalf("unexpected body: %q", fake.bodies[0])
+	}
+}
+
 func str(v string) *string { return &v }

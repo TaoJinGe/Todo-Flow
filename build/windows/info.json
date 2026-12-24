@@ -1,12 +1,12 @@
 {
 	"fixed": {
-		"file_version": "0.2.65",
-		"product_version": "0.2.65"
+		"file_version": "0.2.66",
+		"product_version": "0.2.66"
 	},
 	"info": {
 		"0409": {
-			"FileVersion": "0.2.65",
-			"ProductVersion": "0.2.65",
+			"FileVersion": "0.2.66",
+			"ProductVersion": "0.2.66",
 			"CompanyName": "Todo Flow",
 			"FileDescription": "Offline-first tasks and personal time management",
 			"LegalCopyright": "(c) 2026, Todo Flow",
