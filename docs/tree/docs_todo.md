@@ -26,3 +26,4 @@ docs/todo/completed/010-移除标签功能.md —— 彻底移除标签：UI、�
 docs/todo/completed/011-静默启动保持隐藏.md —— 静默启动不再弹出主窗口与任务栏按钮（已完成，含根因与验证记录）
 docs/todo/completed/012-静默启动与呼出样式.md —— 静默启动对任意冷启动生效，launch.mode 控制呼出主窗口样式（已完成，含验证记录）
 docs/todo/completed/013-通知显示具体任务.md —— 逾期/每日摘要通知列出具体任务标题（已完成，含真实 Toast 验证）
+docs/todo/completed/014-列头标题占满宽度并去掉标题加号.md —— 列头标题占满剩余宽度、仅超出省略；移除列头加号（已完成，含 CDP 实测）

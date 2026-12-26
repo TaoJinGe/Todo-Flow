@@ -363,3 +363,8 @@ docs/releases/v0.2.66/README.en.md —— v0.2.66 English release notes (publish
 docs/releases/v0.2.66/README.es.md —— v0.2.66 notas de versión en español (publicadas)
 docs/releases/v0.2.66/README.zh-TW.md —— v0.2.66 繁體中文發佈說明（已發佈）
 docs/releases/v0.2.66/README.ja.md —— v0.2.66 日本語リリースノート（公開済み）
+docs/releases/v0.2.67/README.md —— v0.2.67 简体中文发布说明：列头标题占满宽度并去掉加号（已发布）
+docs/releases/v0.2.67/README.en.md —— v0.2.67 English release notes (published)
+docs/releases/v0.2.67/README.es.md —— v0.2.67 notas de versión en español (publicadas)
+docs/releases/v0.2.67/README.zh-TW.md —— v0.2.67 繁體中文發佈說明（已發佈）
+docs/releases/v0.2.67/README.ja.md —— v0.2.67 日本語リリースノート（公開済み）

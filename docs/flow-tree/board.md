@@ -38,8 +38,8 @@
 ## BOARD_QUICK_ADD_001
 - FLOW_ID：BOARD_QUICK_ADD_001
 - 功能名称：在看板列内直接新建任务
-- 入口页面：看板列头部“+”或列体第一行“添加任务”。
-- 触发点：点击“+”出现输入框 → 输入标题 → 回车或失焦。
+- 入口页面：列体第一行“添加任务”（列头标题右侧的“+”已移除，v0.2.67）。
+- 触发点：点击“添加任务”出现输入框 → 输入标题 → 回车或失焦。
 - 前端文件：`frontend/src/components/board/BoardColumn.vue`、`frontend/src/components/board/BoardView.vue`、`frontend/src/stores/tasks.ts`。
 - 前端函数或事件：`beginAdd()`、`submit()` → `emit('addTask', title)` → `BoardView.addTo(columnKey, title)` → `tasksStore.create()`；标签分组时创建后再 `tasksStore.update({ tagIds })`。
 - API/后端入口：Wails `TaskService.Create`；标签分组追加 `TaskService.Update`。
@@ -48,7 +48,7 @@
 - 状态变化：`tasks.groups` 刷新、目标列新增卡片、`tasks.counts` 刷新；输入框清空并保持焦点；toast 提示创建成功。
 - 关联功能：TASK_CREATE_001、BOARD_LOAD_001、TAG_ASSIGN_001。
 - 风险等级：中
-- 验证方式：在看板“高优先级”列点“+”输入“测试看板任务”回车，断言卡片出现在该列、`tasks.priority=5`、`tasks.list_id` 为当前清单或 `inbox`、`changes` 有 task；空标题回车断言不创建。
+- 验证方式：在看板“高优先级”列点“添加任务”输入“测试看板任务”回车，断言卡片出现在该列、`tasks.priority=5`、`tasks.list_id` 为当前清单或 `inbox`、`changes` 有 task；空标题回车断言不创建；列头不含“+”按钮（`querySelectorAll('.col-head .add').length === 0`）。
 ## BOARD_SECTION_001
 - FLOW_ID：BOARD_SECTION_001
 - 功能名称：自定义分组创建、列展示与任务跨组拖拽

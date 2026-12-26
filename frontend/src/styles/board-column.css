@@ -73,11 +73,13 @@
   padding: 9px 4px;
 }
 .name {
+  /* 占满剩余宽度：标题只在本列真的放不下时才省略，任务数和菜单靠右 */
+  flex: 1 1 auto;
+  min-width: 0;
   font-size: calc(14px * var(--fs-scale, 1));
   font-weight: 600;
   color: var(--text);
   text-transform: none;
-  max-width: 160px;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -93,6 +95,7 @@
 }
 /* 任务数：做成独立小胶囊，避免被误读成"列序号" */
 .count {
+  flex: none;
   font-size: calc(11px * var(--fs-scale, 1));
   font-weight: 500;
   color: var(--text-muted);
@@ -247,6 +250,7 @@
   cursor: pointer;
 }
 .col-menu-wrap {
+  flex: none;
   position: relative;
 }
 .more {

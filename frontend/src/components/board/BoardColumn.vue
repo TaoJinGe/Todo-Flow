@@ -314,9 +314,6 @@ function onDragStart(event: DragEvent, taskId: string) {
           <AppIcon name="more" :size="15" />
         </button>
       </div>
-      <button v-if="!props.collapsed" type="button" class="add" :title="t('board.addTask')" @click="beginAdd">
-        <AppIcon name="plus" :size="15" />
-      </button>
     </header>
     <div v-show="!props.collapsed" class="col-body-wrap">
     <div
