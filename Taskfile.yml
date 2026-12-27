@@ -48,6 +48,11 @@ tasks:
     cmds:
       - go test ./...
 
+  check:release-notes:
+    summary: Checks five-language release notes for the historical migration warning
+    cmds:
+      - go test ./tools/releasecheck -count=1 -v
+
   test:frontend:
     summary: Runs frontend type-check and unit tests
     dir: frontend

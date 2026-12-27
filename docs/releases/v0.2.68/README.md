@@ -35,7 +35,19 @@
 
 ## 更新说明
 
-- 从 v0.2.67 及更早版本升级：沿用原安装目录，数据不受影响。
+- 从 v0.2.63–v0.2.67 升级且数据库已完成旧标签清理迁移：沿用原安装目录；v0.2.68 不新增数据迁移。
+- **从 v0.2.62 或更早版本直接升级（或尚未执行旧标签清理迁移）**：首次打开旧库将清理原有标签和任务标签关联，并将按标签分组的清单改为按分组排列。
+
+> **升级前备份（如需保留旧标签数据）**：请在 v0.2.62 或更早版本打开「设置 → 数据」，点「立即备份」，在备份列表中对该文件点「校验」，再将生成的 `.db` 备份文件另存一份（复制到其他目录或网盘）。
+>
+> **恢复备份找不回可用的标签**：v0.2.68 仍未提供标签界面及标签分组；即使恢复升级前的备份，也无法在应用内使用旧标签。本说明不承诺降级或恢复路径。详见 [v0.2.63 的升级前备份说明](https://github.com/TaoJinGe/Todo-Flow/releases/tag/v0.2.63)。
+
+**其他语言升级提醒**
+
+- **English** — When upgrading from v0.2.63–v0.2.67 with a database that has completed the legacy tag cleanup migration, the existing install folder is reused and v0.2.68 adds no new data migration. When upgrading directly from v0.2.62 or earlier (or with a database whose legacy tag cleanup has not run), the first launch removes legacy tags and task-tag links, and resets tag-based grouping to section grouping. To retain legacy tag data, use Settings → Data → “Back up now” in the old version, select “Verify” for the backup, and save an extra copy of the generated `.db` file. Restoring it into v0.2.68 will not make tags usable again. No downgrade or recovery path is promised.
+- **Español** — Al actualizar desde v0.2.63–v0.2.67 con una base de datos que ha completado la migración de limpieza de etiquetas antiguas, se reutiliza la carpeta de instalación existente y v0.2.68 no añade nuevas migraciones de datos. Al actualizar directamente desde v0.2.62 o anterior (o usar una base de datos en la que la limpieza de etiquetas antiguas aún no se ha ejecutado), el primer inicio elimina las etiquetas antiguas y los vínculos de etiquetas en las tareas, y restablece la agrupación por etiquetas a agrupación por secciones. Para conservar estos datos, usa Ajustes → Datos → «Crear copia ahora» en la versión antigua, pulsa «Verificar» para esa copia y guarda otra copia del archivo `.db`. Restaurarla en v0.2.68 no recupera etiquetas utilizables. No se promete ninguna ruta de degradación ni de recuperación.
+- **繁體中文** — 從 v0.2.63–v0.2.67 升級且資料庫已完成舊標籤清理遷移：沿用原安裝目錄；v0.2.68 不新增資料遷移。從 v0.2.62 或更早版本直接升級（或尚未執行舊標籤清理遷移）：首次開啟舊資料庫將清除原有標籤及任務標籤關聯，並將按標籤分組改為按分組排列。如需保留舊標籤資料，請在舊版開啟「設定 → 資料」，點「立即備份」，對該備份點「驗證」，再將產生的 `.db` 另存一份。還原至 v0.2.68 也無法找回可用的標籤。不承諾任何降級或還原路徑。
+- **日本語** — v0.2.63–v0.2.67 から、旧タグのクリーンアップ移行が完了しているデータベースでアップデートする場合：既存のインストール先を引き継ぎ、v0.2.68 では新しいデータ移行を追加しません。v0.2.62 以前から直接アップデートする場合（または旧タグのクリーンアップ移行が未実行のデータベースを使う場合）：初回起動時に旧タグとタスクとの紐付けを削除し、タグによるグループ化をセクションによるグループ化に変更します。旧タグデータを保存したい場合は、旧版の「設定 → データ」→「今すぐバックアップ」でバックアップし、一覧で「検証」を押して、生成された `.db` のコピーを別途保存してください。v0.2.68 に復元してもタグは利用できません。ダウングレードや復元の手順は保証しません。
 - 如果旧版曾在「开机自动启动」开启时留下 `todo-flow` 注册表值，升级后首次启动会自动清理；之后开机只会启动一次。
 - 想确认设置：设置 → 通用 / 启动方式 勾选「启动时静默启动」；要开机自动运行还需勾选「开机自动启动」。
 - 本版本**未配置更新签名密钥**，客户端会如实显示为未签名，仅校验 SHA-256。

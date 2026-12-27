@@ -35,7 +35,12 @@ Corrige «tengo el inicio silencioso activado, pero al arrancar sigue apareciend
 
 ## Notas de actualización
 
-- Desde v0.2.67 o anterior: se reutiliza la carpeta existente; los datos no se tocan.
+- Al actualizar desde v0.2.63–v0.2.67 con una base de datos que ha completado la migración de limpieza de etiquetas antiguas: se reutiliza la carpeta de instalación existente; v0.2.68 no añade nuevas migraciones de datos.
+- **Al actualizar directamente desde v0.2.62 o anterior (o usar una base de datos en la que la limpieza de etiquetas antiguas aún no se ha ejecutado)**: el primer inicio elimina las etiquetas antiguas y los vínculos de etiquetas en las tareas, y restablece la agrupación por etiquetas a agrupación por secciones.
+
+> **Copia de seguridad antes de actualizar (si quieres conservar los datos de etiquetas antiguas)**: en v0.2.62 o anterior, abre Ajustes → Datos, pulsa «Crear copia ahora», pulsa «Verificar» para esa copia en la lista y guarda otra copia del archivo `.db` generado (en otra carpeta o en la nube).
+>
+> **Restaurar una copia de seguridad no recupera etiquetas utilizables**: v0.2.68 aún no ofrece interfaz de etiquetas ni agrupación por etiquetas; aunque restaures una copia anterior a la actualización, las etiquetas antiguas no se podrán usar en la aplicación. Esta nota no promete ninguna ruta de degradación ni de recuperación. Consulta [la nota de copia de seguridad previa a la actualización de v0.2.63](https://github.com/TaoJinGe/Todo-Flow/releases/tag/v0.2.63).
 - Si una versión anterior dejó un valor `todo-flow` con el inicio automático activado, la primera ejecución tras actualizar lo limpia; los siguientes arranques solo inician una vez.
 - Para comprobar: Ajustes → General / Modo de inicio → «Inicio silencioso»; para arrancar al iniciar sesión también hay que activar «Iniciar al arrancar».
 - **No hay clave de firma de actualizaciones**; el cliente muestra la actualización como no firmada.

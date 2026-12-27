@@ -13,8 +13,9 @@ docs/architecture.md —— 技术架构与模块划分（影响架构认知）
 docs/frontend-contract.md —— 前端共享接口与文件归属契约（影响前端并行开发）
 docs/sync-protocol.md —— 同步协议事实来源（影响两端字段）
 docs/server-deployment.md —— 服务端部署与验证状态（影响上线）
-docs/release-guide.md —— 发布流程与五语言发布说明要求（影响正式发布）
+docs/release-guide.md —— 发布流程、五语言发布说明与旧标签清理迁移警告要求（影响正式发布）
 docs/releases/ —— 各版本多语言发布说明目录（影响发布文档）
+docs/releases/_shared/upgrade-migration-warning.md —— 旧标签清理迁移警告的五语共享模板（影响每个正式版本更新说明与发布校验）
 docs/root/ —— 一级目录索引 ROOT_MAP_*.md（影响索引入口）
 docs/tree/ —— 二级文件索引 TREE_MAP（影响文件定位）
 docs/flow-root/ —— 功能域总览索引，由功能链路流程维护（影响功能定位）
@@ -48,8 +49,8 @@ docker/docker-compose.yml —— server + PostgreSQL 编排：健康检查、只
 docker/Dockerfile.server —— 服务端多阶段镜像：alpine 构建、distroless 非 root 运行（影响镜像）
 docker/.env.example —— 环境变量模板，无真实密钥（影响部署配置）
 docker/README.md —— Docker 部署、反代、备份与安全清单（影响运维）
-.github/workflows/ci.yml —— CI：Go 测试/格式、服务端测试、前端类型检查与构建、Windows 桌面构建（影响合并与发布门禁）
-.github/workflows/release.yml —— 标签触发的发布流水线：多平台构建、SHA256SUMS 与 Release 上传（影响正式发布）
+.github/workflows/ci.yml —— CI：Go 测试/格式、最新发布说明历史迁移警告校验、服务端测试、前端类型检查与构建、Windows 桌面构建（影响合并与发布门禁）
+.github/workflows/release.yml —— 标签触发的发布流水线：五语发布说明/历史迁移警告校验、多平台构建、SHA256SUMS 与 Release 上传（影响正式发布）
 
 ## 四、仓库根文件
 
@@ -60,7 +61,8 @@ README.zh-TW.md —— 繁体中文版仓库说明，内容须与简体中文一
 README.ja.md —— 日语版仓库说明，内容须与简体中文一致（影响日语读者）
 LICENSE —— MIT 许可证（影响授权）
 .gitignore —— 忽略构建产物、用户数据与密钥（影响提交范围）
-Taskfile.yml —— 根任务编排：构建、测试、打包、校验和与清理（影响本地与 CI 命令）
+Taskfile.yml —— 根任务编排：构建、测试、发布说明校验、打包、校验和与清理（影响本地与 CI 命令）
 AGENTS.md —— 索引协议触发器，规定必读顺序与回改要求（影响 AI 协作）
 scripts/ —— 验收与运维脚本目录：ui-smoke.mjs（CDP 界面冒烟）与 sync-e2e（双设备同步验证），影响发布前验证流程
-tools/ —— 构建期工具：gen-web-schema 生成 Web 设置镜像、sign-update 签名发布校验文件（影响设置一致性与发布安全）
+tools/ —— 构建期工具：gen-web-schema 生成 Web 设置镜像、sign-update 签名发布校验文件、releasecheck 校验五语升级说明（影响设置一致性与发布安全）
+tools/releasecheck/release_notes_test.go —— 五语 Release 更新说明强制项与“全部旧版本数据不受影响”错误声明拦截测试（影响发布前校验）

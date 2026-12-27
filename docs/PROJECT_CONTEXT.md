@@ -846,3 +846,20 @@ Todo Flow 已具备日常使用的完整功能与可复现验证记录，Windows
   - 五语言「启动时静默启动」说明明确「手动打开软件或开机自启时都只显示托盘图标」。
 - 验证：修复后同一重复启动场景 `MainWindowHandle=0`、`IsWindowVisible=false`；临时写入 `todo-flow` 与 `Todo Flow Stale` 指向当前 exe，启动后两者被删除；`startAtLogin=true`+`startupSilent=true` 写出的 Run 为 `"…\todoflow.exe" --silent`，用该命令启动 `launchMode="tray"`、`silentArg=true`、窗口隐藏。测试后已还原设置/注册表。
 - 教训：改开机自启实现时要迁移/清理旧版本的启动项；单实例回调在静默隐藏场景不应无条件 ShowWindow。
+
+## 89. 发布说明历史迁移警告与防回归校验（2026-12-27）
+
+- 问题：v0.2.66 线上正文已修复旧标签清理迁移警告，但本地五语说明未同步，v0.2.67 与 v0.2.68 再次写出“从 v0.2.X 及更早版本升级：沿用原安装目录，数据不受影响”，遗漏 v5 迁移对未迁移旧库的清理影响。`docs/RULES.md` 不存在，实际按 `AGENTS.md` + `docs/AI_SYSTEM_RULES.md` + `docs/AI项目开发补充指南.md` + `docs/release-guide.md` 执行。
+- 事实来源：
+  - `app/db/migrate.go` 按 `schema_migrations` 跳过已执行版本，迁移列表只到 v5；`app/db/migrations_v5.go` 的 `schemaV5PurgeTags` 会删 `task_tags`、`tags` 并把 `group_by='tag'` 的清单重置为 `section`，仅对尚未执行 v5 的旧库运行。
+  - `app/backup/backup.go` 的 `Restore` 用 `restoreTables` 复制数据表（含 tags/task_tags/lists），但保留当前 `schema_migrations`（不重跑 v5）。旧备份恢复到新版不能承诺找回可见、可用的标签，也不承诺降级或恢复路径。
+- 修复：
+  - 新增共享模板 `docs/releases/_shared/upgrade-migration-warning.md`（含 v0.2.63 已完成迁移不重复、v0.2.62/未迁移库首次清理、旧版设置→数据→立即备份→校验→另存 `.db`、旧备份不恢复标签、不承诺降级/恢复路径；五语）。
+  - v0.2.67、v0.2.68 本地五语 `docs/releases/...` 更新说明按模板补齐；简体中文 README 同时补「其他语言升级提醒」四条。线上用 `gh release edit --notes-file` 仅替换正文（v0.2.67/v0.2.68）；未改 Tag、未重打 Tag、未上传/重建附件、未发新版本。
+  - 新增 `tools/releasecheck/release_notes_test.go`：检查最新（或 `RELEASE_TAG` 指定）目录五语文件必需警告要点；简体中文正文须含另外四语要点；拦截未带任务/标签限定或“all earlier versions”式的数据不受影响声明。`ci.yml` Go job、`release.yml` validate job（带 RELEASE_TAG）、`Taskfile.yml check:release-notes` 都接入。
+  - `docs/AI项目开发补充指南.md` 增加 §14.2.5 强制规则并在 §14.2.4 提校验；`docs/release-guide.md`、`docs/releases/README.md`、`docs/tree/docs_releases.md`、`docs/root/ROOT_MAP_docs_build.md`、`docs/tree/_root.md` 同步。
+- 验证：
+  - `go test ./tools/releasecheck -count=1 -v` 通过（v0.2.68 正向；v0.2.66 旧正文被拦截：缺少警告要点 + 含未限定“数据不受影响”）；单测的旧五语错误句/“所有更早版本升级均不影响数据”被拒绝，带任务/标签限定语句放行。
+  - 线上更新前后：v0.2.67/v0.2.68 仅 `body` 变化；`id/tagName/name/isDraft/isPrerelease/publishedAt/url` 不变；各 5 个附件 name/size/digest 完全一致。更新后的线上 body 与本地 `README.md` 一致。
+  - 未改历史迁移逻辑、未恢复标签功能、未 bump 版本、未发新 Release。
+- 教训：发布说明要按“数据是否已完成历史迁移”分段表述，不能因本版本无新迁移就写所有旧版本数据不受影响；共享模板 + 五语本地文件 + CI/release 强制检查 + 简体正文内嵌其他语言提醒四层兜底。

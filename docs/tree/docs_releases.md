@@ -3,6 +3,7 @@
 > 覆盖 `docs/releases/`：各版本多语言发布说明目录。`v0.1.0`（2026-12-08）与 `v0.1.1`（2026-12-09）均已正式发布。
 
 docs/releases/README.md —— 发布说明目录规范、五语言文件要求与已发布版本索引（影响发布文档组织）
+docs/releases/_shared/upgrade-migration-warning.md —— 旧标签清理迁移警告的五语共享模板与禁止写法（影响每个正式版本的五语更新说明与发布校验）
 docs/releases/v0.1.0/README.md —— v0.1.0 简体中文正式发布说明（已作为 Release 正文，含真实附件直链）
 docs/releases/v0.1.0/README.en.md —— v0.1.0 English release notes (published)
 docs/releases/v0.1.0/README.es.md —— v0.1.0 notas de versión en español (publicadas)

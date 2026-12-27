@@ -38,6 +38,10 @@ jobs:
       - uses: actions/setup-go@v5
         with:
           go-version: ${{ env.GO_VERSION }}
+      - name: 校验发布说明历史迁移警告
+        env:
+          RELEASE_TAG: ${{ github.ref_name }}
+        run: go test ./tools/releasecheck -count=1 -v
       - name: Go 测试
         run: go test ./... -count=1
       - name: 服务端测试

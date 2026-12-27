@@ -32,7 +32,12 @@ Column group titles are no longer cut off by a 160px cap: they now use the colum
 
 ## Upgrade notes
 
-- From v0.2.66 or earlier: the existing install folder is reused; data is untouched.
+- When upgrading from v0.2.63–v0.2.66 with a database that has completed the legacy tag cleanup migration: the existing install folder is reused; v0.2.67 adds no new data migration.
+- **When upgrading directly from v0.2.62 or earlier (or with a database whose legacy tag cleanup has not run)**: the first launch removes legacy tags and task-tag links, and resets tag-based grouping to section grouping.
+
+> **Back up before upgrading (if you want to keep legacy tag data)**: in v0.2.62 or earlier, open Settings → Data, click "Back up now", click "Verify" on that file in the backup list, and save an extra copy of the generated `.db` file (in another folder or cloud drive).
+>
+> **Restoring a backup will not bring back usable tags**: v0.2.67 still has no tag UI or tag grouping; even restoring a pre-upgrade backup will not make legacy tags usable in the app, and will not make tags usable again. No downgrade or recovery path is promised. See [the v0.2.63 pre-upgrade backup notice](https://github.com/TaoJinGe/Todo-Flow/releases/tag/v0.2.63).
 - Note: earlier fixes (silent launch, window style when opening, task titles in notifications) are already in their respective versions; this release only changes the column header.
 - **No update signing key is configured**; updates are reported as unsigned and only SHA-256 is verified.
 

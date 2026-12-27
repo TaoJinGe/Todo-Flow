@@ -28,3 +28,4 @@ docs/todo/completed/012-静默启动与呼出样式.md —— 静默启动对任
 docs/todo/completed/013-通知显示具体任务.md —— 逾期/每日摘要通知列出具体任务标题（已完成，含真实 Toast 验证）
 docs/todo/completed/014-列头标题占满宽度并去掉标题加号.md —— 列头标题占满剩余宽度、仅超出省略；移除列头加号（已完成，含 CDP 实测）
 docs/todo/completed/015-修复开机双启动导致静默启动失效.md —— 清理旧 todo-flow 启动项，静默隐藏时重复启动不弹主窗口（已完成，含注册表/双启动实测）
+docs/todo/completed/016-发布说明历史迁移警告与防回归校验.md —— 修正 v0.2.67/v0.2.68 五语 Release 迁移警告，新增共享模板与 CI/release 校验（已完成）
