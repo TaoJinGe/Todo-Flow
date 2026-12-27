@@ -12,6 +12,9 @@ const settingsKeyStartupSilent = "general.startupSilent"
 // silentArg 是写入开机启动项的命令行参数，主程序据此判断本次启动要隐藏窗口。
 const silentArg = "--silent"
 
+// runValueName 开机自启的 Windows Run 值名（与产品名保持一致，跨平台共享以便识别旧/重复项）。
+const runValueName = "Todo Flow"
+
 // SilentLaunch 报告本次启动是否来自"静默启动"（开机自启且勾选了静默）。
 func SilentLaunch(args []string) bool {
 	for _, arg := range args {
