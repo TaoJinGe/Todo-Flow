@@ -22,6 +22,11 @@ func applyAutostartWindows(want, silent bool) error {
 	}
 	defer key.Close()
 
+	exe := execPath()
+	// 清理旧版本（Wails Autostart 写入的 todo-flow 等）或重复指向本程序的启动项，
+	// 避免开机时同一次登录拉起两个实例，第二个实例把静默启动的主窗口呼出。
+	cleanupStaleRunValues(key, exe)
+
 	if !want {
 		if err := key.DeleteValue(runValueName); err != nil && err != registry.ErrNotExist {
 			return fmt.Errorf("移除开机自启失败: %w", err)
@@ -29,7 +34,6 @@ func applyAutostartWindows(want, silent bool) error {
 		return nil
 	}
 
-	exe := execPath()
 	if exe == "" {
 		return fmt.Errorf("无法确定程序路径")
 	}
@@ -41,4 +45,24 @@ func applyAutostartWindows(want, silent bool) error {
 		return fmt.Errorf("写入开机自启失败: %w", err)
 	}
 	return nil
+}
+
+// cleanupStaleRunValues 删除 Run 下除 runValueName 外的旧/重复本程序启动项（尽力而为）。
+func cleanupStaleRunValues(key registry.Key, currentExe string) {
+	names, err := key.ReadValueNames(-1)
+	if err != nil {
+		return
+	}
+	for _, name := range names {
+		if name == runValueName {
+			continue
+		}
+		value, _, err := key.GetStringValue(name)
+		if err != nil {
+			continue
+		}
+		if isStaleRunValue(name, value, currentExe) {
+			_ = key.DeleteValue(name)
+		}
+	}
 }

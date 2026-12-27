@@ -98,6 +98,17 @@ func (d *Desktop) ToggleWindow() {
 	d.ShowWindow()
 }
 
+// HandleSecondInstance 处理重复启动通知。
+// 主实例本次是静默/仅托盘启动且窗口当前隐藏时（例如开机时残留了重复启动项，
+// 或用户再次双击图标），保持托盘状态，不弹出主窗口；快捷键与托盘点击仍走
+// ShowWindow/ToggleWindow 正常呼出。非静默启动的重复启动照旧唤出主窗口。
+func (d *Desktop) HandleSecondInstance() {
+	if d.Window != nil && !secondInstanceShowsWindow(d.Window.IsVisible(), d.LaunchMode()) {
+		return
+	}
+	d.ShowWindow()
+}
+
 // IsWindowVisible 判断主窗口是否可见。
 func (d *Desktop) IsWindowVisible() bool {
 	return d.Window != nil && d.Window.IsVisible()

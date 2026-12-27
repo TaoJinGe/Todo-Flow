@@ -121,3 +121,22 @@ func TestOpenStyleMaximised(t *testing.T) {
 		}
 	}
 }
+
+func TestSecondInstanceShowsWindow(t *testing.T) {
+	cases := []struct {
+		name    string
+		visible bool
+		mode    string
+		want    bool
+	}{
+		{"silent/tray startup with hidden window stays in tray", false, "tray", false},
+		{"manual launch with hidden window shows", false, "normal", true},
+		{"visible window is still brought forward", true, "tray", true},
+		{"maximized mode with hidden window shows", false, "maximized", true},
+	}
+	for _, tc := range cases {
+		if got := secondInstanceShowsWindow(tc.visible, tc.mode); got != tc.want {
+			t.Fatalf("%s: secondInstanceShowsWindow(%v, %q) = %v, want %v", tc.name, tc.visible, tc.mode, got, tc.want)
+		}
+	}
+}

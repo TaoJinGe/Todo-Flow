@@ -114,7 +114,7 @@ export default {
   },
   descriptions: {
     "general.startAtLogin": "登录系统后自动启动 Todo Flow",
-  "general.startupSilent": "打开软件（含开机自启）时只显示托盘图标，不自动弹出主窗口；按快捷键或点击托盘图标才显示主窗口",
+  "general.startupSilent": "手动打开软件或开机自启时，都只显示托盘图标，不自动弹出主窗口；按快捷键或点击托盘图标才显示主窗口",
     "general.singleInstance": "重复启动时激活已有窗口而不是新建进程",
     "general.backgroundPersist": "关闭主窗口后继续接收提醒与同步",
     "general.restoreLastLocation": "重新打开软件时回到上次的视图",

@@ -2,7 +2,7 @@
 
 > 对应 FLOW_ROOT_MAP：`/docs/flow-root/FLOW_ROOT_MAP_desktop.md`（窗口、托盘与全局快捷键）。
 > 覆盖页面：系统窗口标题栏、托盘图标菜单、`/settings/window`、`/settings/shortcuts`、`/settings/general`。
-> 事实来源：`app/platform/{desktop,desktop_apply,window_control,window_start,tray,shortcuts,autostart,state}.go`、`app/service/desktop_service.go`、`shortcuts_guard.go`、`frontend/src/views/settings/{SettingsWindow,SettingsShortcuts,SettingsGeneral,SettingsLaunch}.vue`、`frontend/src/components/settings/ShortcutRecorder.vue`、`frontend/src/composables/useAppBootstrap.ts`。
+> 事实来源：`app/platform/{desktop,desktop_apply,window_control,window_start,tray,shortcuts,autostart,autostart_match,state}.go`、`app/service/desktop_service.go`、`shortcuts_guard.go`、`frontend/src/views/settings/{SettingsWindow,SettingsShortcuts,SettingsGeneral,SettingsLaunch}.vue`、`frontend/src/components/settings/ShortcutRecorder.vue`、`frontend/src/composables/useAppBootstrap.ts`。
 > 约定：窗口/快捷键为桌面端原生能力，没有 HTTP 入口；`window-state.json` 保存窗口几何。本文件 ≤300 行。
 
 ## WINDOW_CLOSE_001
@@ -103,12 +103,12 @@
 - 前端文件：`frontend/src/views/settings/SettingsGeneral.vue`、`frontend/src/views/settings/SettingsLaunch.vue`、`frontend/src/components/settings/SettingToggle.vue`、`frontend/src/stores/settings.ts`。
 - 前端函数或事件：`save('general.startAtLogin', 'true'/'false')`、`save('general.startupSilent', 'true'/'false')`；`refreshInfo()` → `platform.desktop.info()` 读取 `autostart`/`autostartPath`。
 - API/后端入口：Wails `SettingsService.SetMany` → `Desktop.Apply` → `Desktop.applyAutostart()`。
-- 后端核心文件：`app/platform/autostart.go`、`app/platform/autostart_windows.go`、`app/platform/desktop.go`、`app/platform/window_control.go`、`app/service/settings_service.go`；Windows 注册表 `HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Run\\Todo Flow`。
-- 数据影响：写 `settings` 的 `general.startAtLogin`/`general.startupSilent`（ScopeLocal，不写 `changes`）；系统启动项增加/移除（开启静默时命令带 `--silent`）。
-- 状态变化：`settings.values['general.startAtLogin']`/`['general.startupSilent']` 更新；`AppInfo.autostart`/`autostartPath` 更新；注册表值真实写入或删除。`general.startupSilent=true` 时任何冷启动（手动双击、开始菜单、开机自启、`--silent`）都 `Hidden` 窗口、`launchMode=tray`，不显示主窗口也不占任务栏，与 `general.startAtLogin` 无关；从隐藏状态呼出时按 `launch.mode` 套用打开样式（见 WINDOW_TOGGLE_001），首次显示前不覆盖 `window-state.json`。`launch.mode=tray` 仍作为旧的仅托盘启动方式兼容保留。
+- 后端核心文件：`app/platform/autostart.go`、`app/platform/autostart_windows.go`、`app/platform/autostart_match.go`、`app/platform/desktop.go`、`app/platform/window_control.go`、`app/platform/window_start.go`、`app/service/settings_service.go`；Windows 注册表 `HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Run\\Todo Flow`。
+- 数据影响：写 `settings` 的 `general.startAtLogin`/`general.startupSilent`（ScopeLocal，不写 `changes`）；系统启动项增加/移除（开启静默时命令带 `--silent`）；每次应用自启设置时清理 Run 下指向本程序的旧/重复启动项（旧 Wails 的 `todo-flow`、指向当前 exe 的其他值）。
+- 状态变化：`settings.values['general.startAtLogin']`/`['general.startupSilent']` 更新；`AppInfo.autostart`/`autostartPath` 更新；注册表值真实写入或删除并清理旧/重复启动项。`general.startupSilent=true` 时任何冷启动（手动双击、开始菜单、开机自启、`--silent`）都 `Hidden` 窗口、`launchMode=tray`，不显示主窗口也不占任务栏，与 `general.startAtLogin` 无关；从隐藏状态经快捷键/托盘点击呼出时按 `launch.mode` 套用打开样式（见 WINDOW_TOGGLE_001），首次显示前不覆盖 `window-state.json`。`launch.mode=tray` 仍作为旧的仅托盘启动方式兼容保留。静默/仅托盘启动且窗口隐藏时，重复启动（第二个实例）不再唤出主窗口（`HandleSecondInstance`），避免开机残留启动项同时拉起时破坏静默。
 - 关联功能：SETTINGS_SAVE_001、WINDOW_CLOSE_001。
 - 风险等级：中
-- 验证方式：开启开关后查询注册表 `Get-ItemProperty 'HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Run'` 的 `Todo Flow` 值断言存在，开启静默后断言命令行带 `--silent`；关闭后断言值不存在；在 `/settings/general` 点刷新断言状态徽标与注册表一致；设置 `general.startupSilent=true` 后不带参数启动 `todoflow.exe`，断言窗口不可见（`MainWindowHandle=0`）且 `runtime-status.json` 为 `launchMode: "tray"`、`silentArg: false`、`trayReady: true`；再触发单实例唤出，断言窗口可见且按 `launch.mode` 应用样式，`window-state.json` 在首次显示前不被覆盖。
+- 验证方式：开启开关后查询注册表 `Get-ItemProperty 'HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Run'` 的 `Todo Flow` 值断言存在，开启静默后断言命令行带 `--silent`；关闭后断言值不存在；在 `/settings/general` 点刷新断言状态徽标与注册表一致；设置 `general.startupSilent=true` 后不带参数启动 `todoflow.exe`，断言窗口不可见（`MainWindowHandle=0`）且 `runtime-status.json` 为 `launchMode: "tray"`、`silentArg: false`、`trayReady: true`；同时启动第二个实例（模拟开机残留启动项），断言主窗口仍不可见（`IsWindowVisible=false`）；按快捷键或托盘点击后断言窗口可见且按 `launch.mode` 应用样式，`window-state.json` 在首次显示前不被覆盖；在 Run 下制造 `todo-flow` 与指向当前 exe 的重复值后启动应用，断言这些值被清理。
 
 ## TRAY_MENU_001
 - FLOW_ID：TRAY_MENU_001

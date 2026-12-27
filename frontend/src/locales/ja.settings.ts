@@ -114,7 +114,7 @@ export default {
   },
   descriptions: {
     "general.startAtLogin": "ログイン後に Todo Flow を自動で起動します",
-  "general.startupSilent": "アプリを開くとき（ログイン時の自動起動を含む）はトレイアイコンのみ表示し、メインウィンドウを開きません。ショートカットまたはトレイアイコンのクリックで表示します",
+  "general.startupSilent": "手動でアプリを開いたときもログイン時の自動起動でも、トレイアイコンのみ表示してメインウィンドウを開きません。ショートカットまたはトレイアイコンのクリックで表示します",
     "general.singleInstance": "再度起動すると、新しいプロセスではなく既存のウィンドウを表示します",
     "general.backgroundPersist": "メインウィンドウを閉じてもリマインダーと同期を続けます",
     "general.restoreLastLocation": "アプリを開き直したときに前回の表示に戻ります",

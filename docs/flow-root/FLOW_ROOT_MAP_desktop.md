@@ -55,7 +55,7 @@
 
 ## 窗口、托盘与全局快捷键
 - 功能域：关闭/隐藏/显示窗口、启动方式与打开主窗口样式、托盘菜单、全局快捷键录制与动作、开机自启、静默启动、单实例。
-- 功能范围说明：无边框窗口由前端顶栏自绘最小化/最大化/关闭与拖拽区；关闭按钮按 `window.closeAction` 隐藏/退出/询问；托盘菜单可打开、隐藏、快速添加、跳转、同步、检查更新、退出；全局快捷键可切换窗口、打开快速添加、跳转收件箱/今天/搜索/设置；`general.startupSilent=true` 时任何冷启动只进托盘，从托盘/快捷键/单实例呼出时按 `launch.mode` 应用窗口样式（普通/最大化/恢复上次关闭样式），托盘点击与快捷键共用 `ToggleWindow → ShowWindow`；开机自启写系统启动项（带 `--silent`）。
+- 功能范围说明：无边框窗口由前端顶栏自绘最小化/最大化/关闭与拖拽区；关闭按钮按 `window.closeAction` 隐藏/退出/询问；托盘菜单可打开、隐藏、快速添加、跳转、同步、检查更新、退出；全局快捷键可切换窗口、打开快速添加、跳转收件箱/今天/搜索/设置；`general.startupSilent=true` 时任何冷启动只进托盘，从托盘/快捷键呼出时按 `launch.mode` 应用窗口样式（普通/最大化/恢复上次关闭样式），托盘点击与快捷键共用 `ToggleWindow → ShowWindow`；静默/仅托盘启动且窗口隐藏时重复启动不再唤出主窗口（`HandleSecondInstance`）；开机自启写系统启动项（带 `--silent`）并清理旧/重复启动项（旧 Wails `todo-flow` 等）。
 - 对应 FLOW_TREE 文件：`/docs/flow-tree/window-shortcuts.md`
 - 主要入口页面：前端顶栏窗口按钮、托盘图标、`/settings/window`、`/settings/shortcuts`、`/settings/general`。
 - 高影响提示：改变窗口可见性、打开样式、托盘 tooltip、`window-state.json`、系统启动项和全局快捷键注册；不写任务数据，但快捷键冲突会导致设置回滚或恢复默认组合键。

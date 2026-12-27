@@ -57,3 +57,9 @@ func openStyleMaximised(launchMode string, restoreLast bool, st windowState) boo
 		return restoreLast && st.Valid && st.Maximised
 	}
 }
+
+// secondInstanceShowsWindow 决定重复启动是否唤出主窗口：静默/仅托盘启动且窗口当前隐藏时
+// 保持托盘（例如开机残留多个启动项同时拉起，或用户再次双击图标）；其余情况正常唤出。
+func secondInstanceShowsWindow(windowVisible bool, launchMode string) bool {
+	return windowVisible || launchMode != "tray"
+}

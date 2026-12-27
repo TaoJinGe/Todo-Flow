@@ -54,7 +54,8 @@ app/sync/engine.go —— 推送/拉取编排、冲突采纳与游标保存（�
 app/sync/client.go —— 同步 HTTP 客户端（影响请求协议与错误处理）（关联 FLOW_ID：SYNC_LOGIN_001、SYNC_REGISTER_001、SYNC_DEVICES_001）
 app/platform/desktop.go —— 窗口/托盘/快捷键/开机自启聚合管理；`general.startupSilent`/`--silent` 冷启动隐藏且不套用最大化 StartState；`launch.mode` 决定打开主窗口时的样式（影响桌面交互全局）（关联 FLOW_ID：WINDOW_CLOSE_001、WINDOW_TOGGLE_001、TRAY_MENU_001、AUTOSTART_001）
 app/platform/window_start.go —— 初始尺寸/启动状态与打开样式纯函数（hiddenStart、resolveWindowStart、openStyleMaximised）（影响静默启动与呼出样式）（关联 FLOW_ID：AUTOSTART_001、WINDOW_TOGGLE_001）
-app/platform/window_control.go —— 窗口显示/隐藏/切换与 window-state.json 保存；打开时应用 launch.mode 样式（影响窗口呼出与状态恢复）
+app/platform/window_control.go —— 窗口显示/隐藏/切换与 window-state.json 保存；打开时应用 launch.mode 样式；HandleSecondInstance 在静默隐藏时忽略重复启动（影响窗口呼出与状态恢复）
+app/platform/autostart_match.go —— 解析启动命令行与判定旧/重复 Run 启动项（todo-flow、指向当前 exe）（影响开机自启清理）
 app/platform/desktop_apply.go —— 设置变更即时生效（置顶、缩放、快捷键、托盘语言、自启）与启动应用
 app/reminder/notification_text.go —— 逾期/每日摘要通知文案：按到期顺序列最多 3 条任务标题 + 另有 N 条；hideContent 脱敏（影响通知内容）（关联 FLOW_ID：REMINDER_OVERDUE_001、REMINDER_DIGEST_001）
 app/platform/i18n.go —— 系统级通知/托盘多语言文本（含 overdueTitle、moreTasks 等）（影响通知与托盘文案）

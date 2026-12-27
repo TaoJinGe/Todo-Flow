@@ -835,3 +835,14 @@ Todo Flow 已具备日常使用的完整功能与可复现验证记录，Windows
 - 修复：`.name` 去掉 max-width，改为 `flex: 1 1 auto; min-width: 0`；`.count` 与 `.col-menu-wrap` 设为 `flex: none`，标题占满剩余宽度、计数与菜单靠右；删除列头 `.add` 按钮（列体「添加任务」入口不变，`beginAdd` 继续使用）。
 - 实测（CDP，320px 宽列）：修复前 `.name` 宽 93px（短标题）/最多 160px；修复后 `.name` 宽 246px（列左 60、标题盒 67–313、计数 325–341、菜单 347–370），`.col-head .add` 数量为 0；长标题 `clientWidth=246`、`scrollWidth=622` 时正确出现省略号，正常标题不省略。截图确认长标题只在自己内容需要时截断、计数与菜单靠右、加号消失。
 - 教训：标题栏「左侧标题 + 右侧辅助控件」要用 `flex:1 1 auto; min-width:0` 的标题盒，不要给标题固定 max-width；控件包裹层也要 `flex:none` 防止被挤压。
+
+## 88. 修复开机双启动破坏静默启动（2026-12-27，v0.2.68）
+
+- 现象：勾选「启动时静默启动」后，手动打开只进托盘，但开机自启后仍看到主窗口。
+- 根因：旧版本用 Wails Autostart 写入 `HKCU\...\Run\todo-flow`（无 `--silent`）；v0.2.41 起自写 `Todo Flow`（带 `--silent`），但从未清理旧 `todo-flow`。残留时开机拉起两个实例，单实例回调 `OnSecondInstanceLaunch` 无条件 `ShowWindow()` → 主窗口被第二个实例呼出。复现：0.2.67 构建，`startupSilent=true`，先 `--silent` 启动再 400ms 后无参启动 → `IsWindowVisible=true`。
+- 修复：
+  - `app/platform/autostart_windows.go` 在应用自启设置时调用 `cleanupStaleRunValues`，删除 Run 下除 `Todo Flow` 外指向当前 exe 的值，以及旧 Wails 值 `todo-flow`（指向 `todoflow.exe`）；`autostart_match.go` 提供 `commandExecutable`/`windowsBase`/`sameWindowsExe`/`isStaleRunValue` 纯函数。
+  - `window_control.go` 新增 `HandleSecondInstance()`：主实例为静默/仅托盘启动且窗口当前隐藏时忽略重复启动（保持托盘）；`window_start.go` 新增 `secondInstanceShowsWindow(visible, LaunchMode())` 判定并在 `window_start_test.go` 覆盖；`main.go` 单实例回调改用它。
+  - 五语言「启动时静默启动」说明明确「手动打开软件或开机自启时都只显示托盘图标」。
+- 验证：修复后同一重复启动场景 `MainWindowHandle=0`、`IsWindowVisible=false`；临时写入 `todo-flow` 与 `Todo Flow Stale` 指向当前 exe，启动后两者被删除；`startAtLogin=true`+`startupSilent=true` 写出的 Run 为 `"…\todoflow.exe" --silent`，用该命令启动 `launchMode="tray"`、`silentArg=true`、窗口隐藏。测试后已还原设置/注册表。
+- 教训：改开机自启实现时要迁移/清理旧版本的启动项；单实例回调在静默隐藏场景不应无条件 ShowWindow。

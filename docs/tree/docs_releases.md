@@ -368,3 +368,8 @@ docs/releases/v0.2.67/README.en.md —— v0.2.67 English release notes (publish
 docs/releases/v0.2.67/README.es.md —— v0.2.67 notas de versión en español (publicadas)
 docs/releases/v0.2.67/README.zh-TW.md —— v0.2.67 繁體中文發佈說明（已發佈）
 docs/releases/v0.2.67/README.ja.md —— v0.2.67 日本語リリースノート（公開済み）
+docs/releases/v0.2.68/README.md —— v0.2.68 简体中文发布说明：修复开机双启动破坏静默启动（已发布）
+docs/releases/v0.2.68/README.en.md —— v0.2.68 English release notes (published)
+docs/releases/v0.2.68/README.es.md —— v0.2.68 notas de versión en español (publicadas)
+docs/releases/v0.2.68/README.zh-TW.md —— v0.2.68 繁體中文發佈說明（已發佈）
+docs/releases/v0.2.68/README.ja.md —— v0.2.68 日本語リリースノート（公開済み）

@@ -114,7 +114,7 @@ export default {
   },
   descriptions: {
     "general.startAtLogin": "Start Todo Flow automatically after you sign in",
-  "general.startupSilent": "When the app opens (including at sign-in), show only the tray icon without opening the main window; use the shortcut or click the tray icon to open it",
+  "general.startupSilent": "When you open the app manually or it starts at sign-in, only the tray icon appears and the main window is not shown; use the shortcut or click the tray icon to open it",
     "general.singleInstance": "Launching again activates the existing window instead of a new process",
     "general.backgroundPersist": "Keep receiving reminders and syncing after the main window closes",
     "general.restoreLastLocation": "Return to the last view when the app reopens",

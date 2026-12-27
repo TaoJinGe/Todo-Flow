@@ -114,7 +114,7 @@ export default {
   },
   descriptions: {
     "general.startAtLogin": "Inicia Todo Flow automáticamente al entrar en el sistema",
-  "general.startupSilent": "Al abrir la app (también al iniciar sesión) muestra solo el icono de la bandeja sin abrir la ventana principal; usa el atajo o haz clic en el icono para mostrarla",
+  "general.startupSilent": "Al abrir la app manualmente o al iniciarla en el arranque, solo se muestra el icono de la bandeja sin abrir la ventana principal; usa el atajo o haz clic en el icono para mostrarla",
     "general.singleInstance": "Al abrirla de nuevo se activa la ventana existente en lugar de crear un proceso",
     "general.backgroundPersist": "Sigue recibiendo recordatorios y sincronizando al cerrar la ventana principal",
     "general.restoreLastLocation": "Vuelve a la última vista al reabrir la app",
