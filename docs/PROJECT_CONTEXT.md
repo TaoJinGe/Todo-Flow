@@ -872,3 +872,16 @@ Todo Flow 已具备日常使用的完整功能与可复现验证记录，Windows
 - 验证：`boardSearch.test.ts` 8 例；vitest 76 通过；`go vet ./...`、`go test ./...`、`gofmt -l`、`vue-tsc --noEmit`、`npm run build`、`go test ./tools/releasecheck` 通过。CDP 实测未勾筛选提示「先勾选搜索范围」，仅看板「导入」1/2 并高亮「导入清单」，加任务 1/4，下一条顺序为列→任务标题；全选后 1/4 首条；任务卡 pointerdown 后 query 空、0 勾选、0 高亮。复位：scrollLeft 150.4、某列 scrollTop 200、搜索看板+任务；派发 app:visibility(false→true) 后 scrollLeft=0、所有列 scrollTop=0、query 空、无勾选、无高亮；`window.resetBoardOnShow=false` 时同场景状态保留。设置页「窗口行为」可见新开关。
 - 未验证：真实鼠标/触控板/Shift+滚轮手势（用 CDP 设实际 scrollLeft/scrollTop 验证复位逻辑）；真实重启端到端；代码签名、Docker、macOS/Linux/ARM64。
 - 教训：搜索范围优先级与点击外部清空是两套状态，清空必须同时覆盖 query、scopes、markActive、index、lastColumnEl；窗口重显复位要复用既有 `app:visibility`/`ui.windowHidden` 事件而不改后端窗口逻辑；新设置默认值必须同步 schema、前端 getter、五语文案与 web schema。
+
+## 91. 搜索防抖/输入法保护与隐藏时复位（2026-12-30，v0.2.70）
+
+- 问题：v0.2.69 正文命中调用 `tasks.select()` 自动弹详情（应为只定位高亮任务卡，用户手动点击）；每输入一个字符立刻 `applySearchMatch`/`scrollIntoView`，输入法选字期间画面来回跳；`window.resetBoardOnShow` 在显示时复位，打开可见旧位置一瞬再复位。
+- 修复：
+  - `BoardSearch.vue` 本地 `composing`：`compositionstart/end` 才 emit `update:query`，组合中输入不触发搜索；`event.isComposing` 的 Enter 不提交；向 BoardView 发 `composition-start/end`。
+  - `BoardView.vue`：`SEARCH_DEBOUNCE_MS=600`、`searchComposing`、`searchTimer`、`cancelPendingSearch()`、`scheduleSearch()`、`runSearchNow()`；输入/范围变化先清旧高亮并排 600ms 计时；Enter/上一条/下一条/回到第一条取消计时并立即定位；点击外部 `clearSearch()` 取消计时；移除 `if (match.field === "body") tasks.select(...)`。
+  - `TaskCard.vue` 新增 `searchActive` prop → `.card.search-hit` 黄色边框/光晕；`BoardColumn.vue` 给当前 searchTaskId 的卡片传 `search-active`；正文命中只读定位/高亮不打开详情。
+  - `BoardView.vue` 复位改为 `watch(ui.windowHidden, {flush:"sync"})` 的 false→true（隐藏时）调用 `resetBoardViewOnHide()`：`.scroller.scrollLeft/scrollTop=0`、所有 `.col-body.scrollTop=0`、`clearSearch()`；显示时不再执行，因此无闪动。
+- 验证：CDP 可见窗口——仅任务输入「导入」100ms 无 marks/hitCards，800ms 后 1/2 有命中卡；合成 compositionstart→input(CSV)→compositionend：组合中 100/800ms 无查询/高亮，compositionend 后 100ms 无高亮、800ms 后 1/1 且 `.card.search-hit` 为「导入验收 001」、详情不自动打开；手动 pointerdown+click 后详情打开并清空；Enter 80ms 立即定位；点外部后 700ms 不反弹。仅派发 app:visibility(false) 时已 scrollLeft=0、所有 scrollTop=0、input 空、无勾选/高亮；再派发 true 保持。`window.resetBoardOnShow=false` 时隐藏/显示后状态保留。
+- 测试：`go vet ./...`、`go test ./...`、`gofmt -l`、`vue-tsc --noEmit`、vitest 76 通过、`npm run build`、`go test ./tools/releasecheck` 通过。
+- 未验证：真实输入法候选窗（合成 composition 事件）；真实鼠标/触控板手势；真实重启；代码签名、Docker、macOS/Linux/ARM64。
+- 教训：输入法保护要同时对组合态和防抖计时做取消/重排，并给 Enter 加 isComposing 守卫；正文命中不能复用“打开详情”行为，只用 card-level 高亮；隐藏时复位要监听 hidden 变 true 并用同步 watcher，避免重显时一帧旧位置。

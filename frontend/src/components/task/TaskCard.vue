@@ -9,7 +9,7 @@ import DueDateChip from "./DueDateChip.vue";
 import AppIcon from "../common/AppIcon.vue";
 import { useTaskMenu } from "../../composables/useTaskMenu";
 
-const props = withDefaults(defineProps<{ task: Task; selected?: boolean; preview?: Task[]; searchTerm?: string }>(), { preview: () => [], searchTerm: "" });
+const props = withDefaults(defineProps<{ task: Task; selected?: boolean; preview?: Task[]; searchTerm?: string; searchActive?: boolean }>(), { preview: () => [], searchTerm: "", searchActive: false });
 const emit = defineEmits<{ toggle: []; select: []; dropOn: [] }>();
 
 const { t } = useI18n();
@@ -42,7 +42,7 @@ const hasMeta = computed(() => {
 const parts = computed(() => props.task.title.split(/(https?:\/\/[^\s]+)/g).filter(Boolean));
 const hasLink = computed(() => parts.value.some((part) => /^https?:\/\//.test(part)));
 
-// 搜索命中时只把命中的那几个字标记出来（浅黄色底），不改整张卡片的样式
+// 搜索命中时把文字片段标出来；当前定位到的任务卡本身也加黄色命中框，便于正文命中时识别。
 interface TitlePiece {
   text: string;
   hit: boolean;
@@ -79,7 +79,7 @@ const pieces = computed<TitlePiece[]>(() => {
 <template>
   <article
     class="card"
-    :class="{ done, selected, overdue, 'drop-hover': dropHover }"
+    :class="{ done, selected, overdue, 'drop-hover': dropHover, 'search-hit': searchActive }"
     :data-task-id="task.id"
     tabindex="0"
     role="button"
@@ -185,6 +185,16 @@ const pieces = computed<TitlePiece[]>(() => {
 }
 .card.selected {
   border-color: var(--accent);
+}
+.card.search-hit {
+  border-color: rgba(255, 214, 10, 0.9);
+  box-shadow: 0 0 0 2px rgba(255, 214, 10, 0.38), var(--shadow-sm);
+}
+@media (prefers-color-scheme: dark) {
+  .card.search-hit {
+    border-color: rgba(255, 214, 10, 0.85);
+    box-shadow: 0 0 0 2px rgba(255, 214, 10, 0.42), var(--shadow-sm);
+  }
 }
 /* 搜索命中的文字：浅黄色底，只标命中片段 */
 .search-mark {

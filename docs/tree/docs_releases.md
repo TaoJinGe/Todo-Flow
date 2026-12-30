@@ -379,3 +379,8 @@ docs/releases/v0.2.69/README.en.md —— v0.2.69 English release notes (publish
 docs/releases/v0.2.69/README.es.md —— v0.2.69 notas de versión en español (publicadas)
 docs/releases/v0.2.69/README.zh-TW.md —— v0.2.69 繁體中文發佈說明（已發佈）
 docs/releases/v0.2.69/README.ja.md —— v0.2.69 日本語リリースノート（公開済み）
+docs/releases/v0.2.70/README.md —— v0.2.70 简体中文发布说明：搜索防抖/输入法保护、正文只高亮任务卡、隐藏时复位（已发布）
+docs/releases/v0.2.70/README.en.md —— v0.2.70 English release notes (published)
+docs/releases/v0.2.70/README.es.md —— v0.2.70 notas de versión en español (publicadas)
+docs/releases/v0.2.70/README.zh-TW.md —— v0.2.70 繁體中文發佈說明（已發佈）
+docs/releases/v0.2.70/README.ja.md —— v0.2.70 日本語リリースノート（公開済み）

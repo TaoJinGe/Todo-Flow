@@ -39,7 +39,7 @@
 
 ## 看板视图
 - 功能域：看板列加载、列内快速新建、跨列拖拽改变分组。
-- 功能范围说明：按清单/优先级/截止日期/标签分组生成列；拖拽写回 `list_id`、`priority`、`due_date` 或 `task_tags`；列内“+”快速建任务；顶部搜索可按看板/任务/正文多选筛选，实时按 看板列标题→任务标题→任务正文 定位，点击外部清空搜索与勾选。
+- 功能范围说明：按清单/优先级/截止日期/标签分组生成列；拖拽写回 `list_id`、`priority`、`due_date` 或 `task_tags`；列内“+”快速建任务；顶部搜索可按看板/任务/正文多选筛选，按 看板列标题→任务标题→任务正文 排序，输入法组合结束且停止输入 600ms 后定位（Enter 立即），正文命中只高亮任务卡不自动打开详情，点击外部清空搜索与勾选。
 - 对应 FLOW_TREE 文件：`/docs/flow-tree/board.md`
 - 主要入口页面：`/today`、`/inbox`、`/all`、`/list/:id` 切换到看板模式。
 - 高影响提示：写 `tasks`/`task_tags`/`changes`；拖拽只在手动排序或对应分组维度下生效，会刷新 `tasks.groups` 与 `tasks.counts`。
@@ -55,7 +55,7 @@
 
 ## 窗口、托盘与全局快捷键
 - 功能域：关闭/隐藏/显示窗口、启动方式与打开主窗口样式、托盘菜单、全局快捷键录制与动作、开机自启、静默启动、单实例。
-- 功能范围说明：无边框窗口由前端顶栏自绘最小化/最大化/关闭与拖拽区；关闭按钮按 `window.closeAction` 隐藏/退出/询问；托盘菜单可打开、隐藏、快速添加、跳转、同步、检查更新、退出；全局快捷键可切换窗口、打开快速添加、跳转收件箱/今天/搜索/设置；`general.startupSilent=true` 时任何冷启动只进托盘，从托盘/快捷键呼出时按 `launch.mode` 应用窗口样式（普通/最大化/恢复上次关闭样式），托盘点击与快捷键共用 `ToggleWindow → ShowWindow`；主窗口从隐藏状态重新显示时，若 `window.resetBoardOnShow`（默认 true）则看板回最左、各列回顶部并清空搜索/筛选/高亮，关闭则保留上次状态；静默/仅托盘启动且窗口隐藏时重复启动不再唤出主窗口（`HandleSecondInstance`）；开机自启写系统启动项（带 `--silent`）并清理旧/重复启动项（旧 Wails `todo-flow` 等）。
+- 功能范围说明：无边框窗口由前端顶栏自绘最小化/最大化/关闭与拖拽区；关闭按钮按 `window.closeAction` 隐藏/退出/询问；托盘菜单可打开、隐藏、快速添加、跳转、同步、检查更新、退出；全局快捷键可切换窗口、打开快速添加、跳转收件箱/今天/搜索/设置；`general.startupSilent=true` 时任何冷启动只进托盘，从托盘/快捷键呼出时按 `launch.mode` 应用窗口样式（普通/最大化/恢复上次关闭样式），托盘点击与快捷键共用 `ToggleWindow → ShowWindow`；主窗口进入隐藏时（`ui.windowHidden` false→true，sync），若 `window.resetBoardOnShow`（默认 true）则立即看板回最左、各列回顶部并清空搜索/筛选/高亮（再显示时已复位，不闪动），关闭则保留上次状态；静默/仅托盘启动且窗口隐藏时重复启动不再唤出主窗口（`HandleSecondInstance`）；开机自启写系统启动项（带 `--silent`）并清理旧/重复启动项（旧 Wails `todo-flow` 等）。
 - 对应 FLOW_TREE 文件：`/docs/flow-tree/window-shortcuts.md`
 - 主要入口页面：前端顶栏窗口按钮、托盘图标、`/settings/window`、`/settings/shortcuts`、`/settings/general`。
 - 高影响提示：改变窗口可见性、打开样式、托盘 tooltip、`window-state.json`、系统启动项和全局快捷键注册；不写任务数据，但快捷键冲突会导致设置回滚或恢复默认组合键。

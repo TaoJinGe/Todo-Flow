@@ -52,18 +52,18 @@
 
 ## WINDOW_TOGGLE_001
 - FLOW_ID：WINDOW_TOGGLE_001
-- 功能名称：用全局快捷键或托盘点击切换主窗口显隐（从隐藏状态打开时按 launch.mode 套用打开样式，并按设置复位看板）
+- 功能名称：用全局快捷键或托盘点击切换主窗口显隐（从隐藏状态打开时按 launch.mode 套用打开样式；隐藏时按设置复位看板）
 - 入口页面：任意桌面场景；默认快捷键 `Ctrl+Shift+Space`；托盘图标左键。
 - 触发点：全局快捷键 `toggleMain`；托盘 `OnClick`。
 - 前端文件：`frontend/src/composables/useAppBootstrap.ts`、`frontend/src/components/board/BoardView.vue`、`frontend/src/stores/ui.ts`、`frontend/src/stores/settings.ts`。
-- 前端函数或事件：`useAppBootstrap` 的 `events.on('app:visibility')` 同步 `ui.windowHidden`；BoardView `watch(ui.windowHidden)` 在 true→false 且 `window.resetBoardOnShow` 开启时调用 `resetBoardViewOnShow()`（`.scroller.scrollLeft=0`、所有 `.col-body.scrollTop=0`、`clearSearch()` 清 `searchQuery`/`searchScopes`/`markActive`）。
+- 前端函数或事件：`useAppBootstrap` 的 `events.on('app:visibility')` 同步 `ui.windowHidden`；BoardView `watch(ui.windowHidden, {flush:"sync"})` 在 false→true（主窗口刚隐藏）且 `window.resetBoardOnShow` 开启时调用 `resetBoardViewOnHide()`（`.scroller.scrollLeft=0`、所有 `.col-body.scrollTop=0`、`clearSearch()` 清 `searchQuery`/`searchScopes`/`markActive` 并取消待执行防抖计时），因此重新显示时画面已经是复位后的状态，不再显示旧位置后瞬间跳动。
 - API/后端入口：`Desktop.ToggleWindow()`（`app/platform/shortcuts.go` 注册的 handler）。
 - 后端核心文件：`app/platform/shortcuts.go`、`app/platform/tray.go`、`app/platform/desktop.go`（`ToggleWindow`）、`app/platform/window_control.go`（`ShowWindow`/`HideWindow`/`applyOpenStyle`）、`app/platform/window_start.go`（`openStyleMaximised`）。
 - 数据影响：读取 `settings` 的 `window.showOnCurrentMonitor`/`window.activateOnShow`/`launch.mode`/`window.restoreLastState`/`window.resetBoardOnShow` 与 `window-state.json`；不写业务表；隐藏到托盘前写入 `window-state.json`。
-- 状态变化：窗口可见/隐藏切换；`app:visibility(true/false)`；`ui.windowHidden` 同步；从隐藏状态打开时按 `launch.mode` 决定普通/最大化/上次关闭样式（normal 忽略上次最大化，maximized 强制最大化，last 取 `window.restoreLastState` + `window-state.json`，tray/minimized 按 last 处理）；`window.resetBoardOnShow=true`（默认）时每次隐藏后重新显示（快捷键/托盘/任意入口）都把看板横向回最左、每列纵向回顶部，并清空搜索词/三个筛选勾选/搜索高亮；=false 保留上次滚动与搜索状态；托盘 tooltip 保留。
+- 状态变化：窗口可见/隐藏切换；`app:visibility(true/false)`；`ui.windowHidden` 同步；从隐藏状态打开时按 `launch.mode` 决定普通/最大化/上次关闭样式（normal 忽略上次最大化，maximized 强制最大化，last 取 `window.restoreLastState` + `window-state.json`，tray/minimized 按 last 处理）；`window.resetBoardOnShow=true`（默认）时窗口一进入隐藏（快捷键/托盘/任意入口）就立即把看板横向回最左、每列纵向回顶部，并清空搜索词/三个筛选勾选/搜索高亮；重新显示时直接是复位后的视图；=false 保留上次滚动与搜索状态；托盘 tooltip 保留。
 - 关联功能：SHORTCUT_ACTION_001、WINDOW_HIDE_001、TRAY_MENU_001、AUTOSTART_001。
 - 风险等级：中
-- 验证方式：按 `Ctrl+Shift+Space` 断言窗口隐藏，再按一次断言显示并聚焦；窗口可见且已聚焦时按快捷键断言隐藏；用托盘图标点击重复同样断言；切换 `window.activateOnShow=false` 后断言显示但不抢焦点；设置 `launch.mode=normal/maximized/last` 后从隐藏状态呼出，断言 `IsZoomed` 分别为 false/true/（按 `window-state.json` 的 maximised），并断言托盘点击与快捷键结果一致。搜索并滚动后触发 `app:visibility(false→true)`，断言 `scrollLeft=0`、所有 `.col-body.scrollTop=0`、input 空、三个 `.scope.active` 为 0、`.search-mark` 为 0；`window.resetBoardOnShow=false` 时同一场景断言滚动位置与搜索状态保留。
+- 验证方式：按 `Ctrl+Shift+Space` 断言窗口隐藏，再按一次断言显示并聚焦；窗口可见且已聚焦时按快捷键断言隐藏；用托盘图标点击重复同样断言；切换 `window.activateOnShow=false` 后断言显示但不抢焦点；设置 `launch.mode=normal/maximized/last` 后从隐藏状态呼出，断言 `IsZoomed` 分别为 false/true/（按 `window-state.json` 的 maximised），并断言托盘点击与快捷键结果一致。搜索并滚动后只派发 `app:visibility(false)`，在尚未派发 true 时断言 `scrollLeft=0`、所有 `.col-body.scrollTop=0`、input 空、三个 `.scope.active` 为 0、`.search-mark` 为 0；再派发 true 后断言状态保持复位（无可见跳动）；`window.resetBoardOnShow=false` 时同一场景断言隐藏与显示后滚动位置和搜索状态都保留。
 
 ## SHORTCUT_REGISTER_001
 - FLOW_ID：SHORTCUT_REGISTER_001

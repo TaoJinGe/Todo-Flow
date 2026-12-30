@@ -347,6 +347,7 @@ function onDragStart(event: DragEvent, taskId: string) {
           :task="task"
           :preview="(props.children?.[task.id] ?? []).slice(0, 3)"
           :search-term="task.id === props.searchTaskId ? props.searchTerm : ''"
+          :search-active="task.id === props.searchTaskId"
           @toggle="emit('toggle', task.id)"
           @select="emit('select', task.id)"
           @drop-on="emit('dropOnCard', task.id)"
@@ -364,6 +365,7 @@ function onDragStart(event: DragEvent, taskId: string) {
             <TaskCard
               :task="task"
               :search-term="task.id === props.searchTaskId ? props.searchTerm : ''"
+              :search-active="task.id === props.searchTaskId"
               @toggle="emit('toggle', task.id)"
               @select="emit('select', task.id)"
             />

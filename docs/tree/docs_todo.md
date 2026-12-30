@@ -30,3 +30,4 @@ docs/todo/completed/014-列头标题占满宽度并去掉标题加号.md —— 
 docs/todo/completed/015-修复开机双启动导致静默启动失效.md —— 清理旧 todo-flow 启动项，静默隐藏时重复启动不弹主窗口（已完成，含注册表/双启动实测）
 docs/todo/completed/016-发布说明历史迁移警告与防回归校验.md —— 修正 v0.2.67/v0.2.68 五语 Release 迁移警告，新增共享模板与 CI/release 校验（已完成）
 docs/todo/completed/017-看板搜索筛选与重新显示复位.md —— 看板/任务/正文三筛选实时定位、点击外部清空、窗口重显复位设置（已完成）
+docs/todo/completed/018-搜索防抖输入法保护与隐藏时复位.md —— 正文命中只高亮任务卡、600ms 防抖+IME 保护、隐藏时完成看板复位（已完成）

@@ -19,10 +19,13 @@ const emit = defineEmits<{
   clear: [];
   submit: [];
   first: [];
+  "composition-start": [];
+  "composition-end": [];
 }>();
 
 const { t } = useI18n();
 const input = ref<HTMLInputElement | null>(null);
+const composing = ref(false);
 
 const hasQuery = computed(() => props.query.trim().length > 0);
 const hasScope = computed(() => props.scopes.column || props.scopes.task || props.scopes.body);
@@ -35,12 +38,26 @@ const scopeOptions = computed<{ key: BoardSearchScope; label: string }[]>(() => 
 const position = computed(() => (props.count === 0 ? "0/0" : `${props.index + 1}/${props.count}`));
 
 function onInput(event: Event) {
+  // 输入法组合期间只更新输入框里的候选文字，不触发搜索定位；等 compositionend 再提交。
+  if (composing.value) return;
+  emit("update:query", (event.target as HTMLInputElement).value);
+}
+
+function onCompositionStart() {
+  composing.value = true;
+  emit("composition-start");
+}
+
+function onCompositionEnd(event: CompositionEvent) {
+  composing.value = false;
+  emit("composition-end");
   emit("update:query", (event.target as HTMLInputElement).value);
 }
 
 function onKey(event: KeyboardEvent) {
+  if (event.isComposing) return;
   if (event.key === "Enter") {
-    // 回车才开始搜索（打字过程中不跳转）
+    // 回车可立即定位，不必等 600ms 防抖；输入法组合期间的 Enter 用于选字，不当作提交。
     event.preventDefault();
     emit("submit");
   } else if (event.key === "Escape") {
@@ -61,6 +78,8 @@ function onKey(event: KeyboardEvent) {
         class="input"
         :placeholder="t('board.searchPlaceholder')"
         @input="onInput"
+        @compositionstart="onCompositionStart"
+        @compositionend="onCompositionEnd"
         @keydown="onKey"
       />
       <button v-if="hasQuery" type="button" class="icon" :title="t('common.clear')" @click="emit('clear')">

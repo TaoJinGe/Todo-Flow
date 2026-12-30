@@ -91,15 +91,15 @@
 - 验证方式：把最右列拖到左边缘悬停 1.2s，断言 `scrollLeft` 由最大值降到 0、虚位变成第 1 位、松手后顺序落库；再拖到右边缘，断言松手后 600ms `scrollLeft` 不再变化。
 ## BOARD_SEARCH_001
 - FLOW_ID：BOARD_SEARCH_001
-- 功能名称：看板顶部搜索（看板/任务/正文多选筛选 + 实时定位 + 多结果切换）
+- 功能名称：看板顶部搜索（看板/任务/正文多选筛选 + 输入法保护防抖定位 + 多结果切换）
 - 入口页面：看板视图标题栏的搜索框（`#board-search-slot`，绝对定位不占头部高度）；筛选按钮紧贴搜索框右侧
-- 触发点：勾选三个筛选按钮（看板/任务/正文，可多选）后在输入框打字即时搜索（无需回车）；‹ › 切换、Enter 回到第一条、Esc 清空；点击搜索区域外任何位置清空关键词、取消全部筛选并清除高亮
-- 前端文件：`frontend/src/components/board/BoardSearch.vue`、`frontend/src/components/board/BoardView.vue`、`frontend/src/components/board/BoardColumn.vue`、`frontend/src/utils/boardSearch.ts`、`frontend/src/utils/boardColumnLabel.ts`
-- 前端函数或事件：`searchScopes` → `buildBoardSearchMatches()` 按 **看板列标题 → 任务标题 → 任务正文** 生成有序结果；`watch([searchQuery, scopes])` 实时重算并把 `searchIndex` 置 0 → `applySearchMatch()` → `scrollIntoView`；列标题命中定位/高亮 `.name`，任务标题命中高亮卡片，正文命中同时 `tasks.select()`；`stepSearch()` 循环切换；点击外部 `clearSearch()`
+- 触发点：勾选三个筛选按钮（看板/任务/正文，可多选）后在输入框打字；输入法组合（compositionstart→end）期间不触发；组合结束或最后输入后停止 600ms 自动定位第一条（无需回车）；Enter 可立即定位、‹ › 切换、Esc 清空；点击搜索区域外任何位置清空关键词、取消全部筛选并清除高亮
+- 前端文件：`frontend/src/components/board/BoardSearch.vue`、`frontend/src/components/board/BoardView.vue`、`frontend/src/components/board/BoardColumn.vue`、`frontend/src/components/task/TaskCard.vue`、`frontend/src/utils/boardSearch.ts`、`frontend/src/utils/boardColumnLabel.ts`
+- 前端函数或事件：`searchScopes` → `buildBoardSearchMatches()` 按 **看板列标题 → 任务标题 → 任务正文** 生成有序结果；BoardSearch 组合期间不 emit update:query，composition-start/end 通知 BoardView；`scheduleSearch()` 600ms 防抖，`cancelPendingSearch()` 清计时；watch 先清旧高亮再排计时；`runSearchNow()`/`submitSearch()`/`stepSearch()`/`goFirstSearch()` 立即 `applySearchMatch()` → `scrollIntoView`；列标题命中高亮 `.name`，任务/正文命中高亮当前任务卡 `.card.search-hit`（**正文命中不再调用 `tasks.select()`**，用户手动点击才打开详情）；点击外部 `clearSearch()` 取消计时
 - API/后端入口：无（纯前端内存匹配）
 - 后端核心文件：无
 - 数据影响：只读，不改任务、不产生 `changes`
-- 状态变化：`searchQuery`、`searchScopes`（三个独立勾选）、`searchIndex`、`markActive`/`searchTerm`/`searchTaskId`/`searchColumnKey`；未勾选任何筛选且输入非空时显示「先勾选搜索范围」，无结果；命中列只高亮当前列标题，命中任务只高亮当前卡片；切换时上一列 `.col-body` 复位 `scrollTop=0`；点击搜索区域外立即清空搜索框、三个勾选和高亮
+- 状态变化：`searchQuery`、`searchComposing`（输入法组合中不查）、`searchTimer`（600ms）、`searchScopes`（三个独立勾选）、`searchIndex`、`markActive`/`searchTerm`/`searchTaskId`/`searchColumnKey`；未勾选任何筛选且输入非空时显示「先勾选搜索范围」，无结果；输入/范围变化先清旧高亮、停止 600ms 后再定位；命中列只高亮当前列标题，任务/正文命中只高亮当前任务卡标题或整卡（正文不自动打开详情）；切换时上一列 `.col-body` 复位 `scrollTop=0`；点击搜索区域外立即清空搜索框、三个勾选和高亮并取消待执行计时
 - 关联功能：BOARD_LOAD_001、TASK_DETAIL_001、WINDOW_TOGGLE_001（重新显示时清空搜索状态）
 - 风险等级：低
-- 验证方式：仅勾选「看板」输入「导入」断言 2 个列标题命中且首条定位「导入清单」；再勾选「任务」断言结果按看板→任务→正文排序；不按回车即出现计数/高亮；只勾选「正文」搜备注词断言只命中正文并打开详情；未勾选筛选时输入显示「先勾选搜索范围」；点击任意任务/空白后断言 `input.value===''`、`.scope.active` 为 0、`.search-mark` 为 0；运行 `npx vitest run src/utils/boardSearch.test.ts`。
+- 验证方式：仅勾选「看板」输入「导入」断言 2 个列标题命中且首条定位「导入清单」；再勾选「任务」断言结果按看板→任务→正文排序；输入后 100ms 断言无高亮/不定位、800ms 后出现计数/高亮；合成 compositionstart→input→compositionend，组合期间无查询/高亮、compositionend 后 100ms 仍不定位、800ms 后才定位；只勾选「正文」输入 `CSV` 断言命中任务卡 `.card.search-hit` 为「导入验收 001」、`.detail-modal` 不可见，手动 pointerdown+click 后才打开详情并清空搜索；未勾选筛选时输入显示「先勾选搜索范围」；点击任意任务/空白后断言 `input.value===''`、`.scope.active` 为 0、`.search-mark` 为 0 且待执行计时被取消；运行 `npx vitest run src/utils/boardSearch.test.ts`。

@@ -8,7 +8,7 @@ frontend/src/components/task/DetailTitle.vue —— 详情标题编辑与完成�
 frontend/src/components/task/BodyEditor.vue —— 备注正文与可勾选待办行编辑（取代 NotesEditor）（影响任务备注）（关联 FLOW_ID：TASK_UPDATE_001）
 frontend/src/components/task/SubtaskList.vue —— 子任务清单：新增、勾选与删除（影响子任务数据）（关联 FLOW_ID：TASK_SUBTASK_001）
 frontend/src/components/task/TaskContextMenu.vue —— 任务右键菜单：优先级/日期/移动清单/完成/复制/详情/删除，Teleport 到 body（影响任务卡片与列表行的右键操作）
-frontend/src/components/task/TaskCard.vue —— 看板任务卡片：标题、元信息与可点击日期胶囊（影响看板卡片）（关联 FLOW_ID：BOARD_DRAG_001、TASK_UPDATE_001）
+frontend/src/components/task/TaskCard.vue —— 看板任务卡片：标题、元信息与可点击日期胶囊；搜索当前命中任务时加 `.card.search-hit` 黄色命中框，标题命中片段仍用 search-mark（影响看板卡片与搜索高亮）（关联 FLOW_ID：BOARD_DRAG_001、TASK_UPDATE_001、BOARD_SEARCH_001）
 frontend/src/components/task/TaskRow.vue —— 列表任务行：勾选、标题、可点击日期胶囊与快捷操作（影响列表展示）（关联 FLOW_ID：TASK_UPDATE_001）
 frontend/src/components/task/TaskCheckbox.vue —— 任务完成勾选框（影响完成状态切换）（关联 FLOW_ID：TASK_COMPLETE_001）
 frontend/src/components/task/QuickAddModal.vue —— 快速添加弹窗：自然语言解析、清单与日期选择（影响任务创建入口）（关联 FLOW_ID：TASK_CREATE_001）

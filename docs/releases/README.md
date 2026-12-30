@@ -26,6 +26,7 @@
 
 | 版本 | 发布日期 | 说明 |
 | --- | --- | --- |
+| [v0.2.70](https://github.com/TaoJinGe/todo-flow/releases/tag/v0.2.70) | 2026-12-30 | 搜索输入法保护/600ms 防抖、正文只高亮任务卡；隐藏时复位看板 |
 | [v0.2.69](https://github.com/TaoJinGe/todo-flow/releases/tag/v0.2.69) | 2026-12-30 | 看板搜索三筛选按钮实时定位；窗口重显复位看板开关 |
 | [v0.2.68](https://github.com/TaoJinGe/todo-flow/releases/tag/v0.2.68) | 2026-12-27 | 修复开机双启动导致静默启动失效 |
 | [v0.2.67](https://github.com/TaoJinGe/todo-flow/releases/tag/v0.2.67) | 2026-12-26 | 列头标题占满剩余宽度并去掉标题加号 |

@@ -238,6 +238,7 @@ onMounted(() => {
   scroller.value?.addEventListener("pointerdown", onColumnPointerDownCapture, true);
 });
 onBeforeUnmount(() => {
+  cancelPendingSearch();
   document.removeEventListener("pointerdown", onDocPointerDown, true);
   scroller.value?.removeEventListener("wheel", onScrollerWheel);
   scroller.value?.removeEventListener("scroll", onAnyColumnScroll, true);
@@ -401,9 +402,55 @@ const searchMatches = computed(() =>
   buildBoardSearchMatches(searchQuery.value, searchScopes.value, searchColumns.value),
 );
 const searchHasScope = computed(() => hasBoardSearchScope(searchScopes.value));
+const SEARCH_DEBOUNCE_MS = 600;
+const searchComposing = ref(false);
+let searchTimer: ReturnType<typeof setTimeout> | null = null;
 
 function toggleSearchScope(scope: BoardSearchScope) {
   searchScopes.value = { ...searchScopes.value, [scope]: !searchScopes.value[scope] };
+}
+
+function cancelPendingSearch() {
+  if (searchTimer !== null) {
+    clearTimeout(searchTimer);
+    searchTimer = null;
+  }
+}
+
+// 输入停顿/输入法完成后的统一入口：重置索引并从第一条定位。
+function runSearchNow() {
+  cancelPendingSearch();
+  searchIndex.value = 0;
+  lastColumnEl = null;
+  if (!searchQuery.value.trim() || !searchHasScope.value) {
+    clearHighlight();
+    return;
+  }
+  void applySearchMatch();
+}
+
+// 输入中不立即滚动：等输入法组合结束且停止输入 600ms 后才定位。
+function scheduleSearch() {
+  cancelPendingSearch();
+  searchIndex.value = 0;
+  lastColumnEl = null;
+  clearHighlight();
+  if (searchComposing.value) return;
+  if (!searchQuery.value.trim() || !searchHasScope.value) return;
+  searchTimer = setTimeout(() => {
+    searchTimer = null;
+    runSearchNow();
+  }, SEARCH_DEBOUNCE_MS);
+}
+
+function onSearchCompositionStart() {
+  searchComposing.value = true;
+  cancelPendingSearch();
+}
+
+function onSearchCompositionEnd() {
+  searchComposing.value = false;
+  scheduleSearch();
 }
 
 // 搜索高亮：只在命中的文字上加浅黄底（不再给整张卡片描边）
@@ -494,8 +541,6 @@ async function applySearchMatch() {
   markHighlight();
   // 横向滚到那一列、纵向滚到那张卡片
   el.scrollIntoView({ block: "center", inline: "center", behavior: "smooth" });
-  // 命中正文时顺手打开详情，直接看到那段内容
-  if (match.field === "body") tasks.select(match.taskId);
 }
 
 function onSearchInput(value: string) {
@@ -508,13 +553,13 @@ function submitSearch() {
     clearSearch();
     return;
   }
-  searchIndex.value = 0;
-  void applySearchMatch();
+  runSearchNow();
 }
 
 // 回到第一条结果
 function goFirstSearch() {
   if (!searchMatches.value.length) return;
+  cancelPendingSearch();
   searchIndex.value = 0;
   void applySearchMatch();
 }
@@ -522,11 +567,14 @@ function goFirstSearch() {
 function stepSearch(delta: number) {
   const total = searchMatches.value.length;
   if (!total) return;
+  cancelPendingSearch();
   searchIndex.value = (searchIndex.value + delta + total) % total;
   void applySearchMatch();
 }
 
 function clearSearch() {
+  cancelPendingSearch();
+  searchComposing.value = false;
   searchQuery.value = "";
   searchScopes.value = emptyBoardSearchScopes();
   searchIndex.value = 0;
@@ -534,18 +582,10 @@ function clearSearch() {
   lastColumnEl = null;
 }
 
-// 实时搜索：输入、勾选/取消范围后立刻定位第一条；无需按 Enter。
+// 输入/范围变化先清掉旧高亮，等输入法组合结束且停止输入 600ms 后再定位。
 watch(
   [searchQuery, () => searchScopes.value.column, () => searchScopes.value.task, () => searchScopes.value.body],
-  () => {
-    searchIndex.value = 0;
-    lastColumnEl = null;
-    if (!searchQuery.value.trim() || !searchHasScope.value) {
-      clearHighlight();
-      return;
-    }
-    void applySearchMatch();
-  },
+  () => scheduleSearch(),
 );
 /* ---------- 列拖拽（指针实现：整列浮起跟手，其余列实时让位） ---------- */
 
@@ -606,8 +646,9 @@ const panning = ref(false);
 let shiftTimer: ReturnType<typeof setTimeout> | null = null;
 let panStart = { x: 0, left: 0, active: false };
 
-// 从隐藏状态重新显示时，按设置把看板复位到初始视图（最左、各列顶部，并退出搜索）。
-function resetBoardViewOnShow() {
+// 主窗口刚进入隐藏状态时，按设置把看板复位到初始视图（最左、各列顶部，并退出搜索）。
+// 在隐藏时完成，重新显示时不会先看到旧位置再瞬间跳动。
+function resetBoardViewOnHide() {
   const root = scroller.value;
   if (root) {
     root.scrollLeft = 0;
@@ -622,9 +663,10 @@ function resetBoardViewOnShow() {
 watch(
   () => ui.windowHidden,
   (hidden, wasHidden) => {
-    if (!wasHidden || hidden) return;
-    if (settings.resetBoardOnShow) resetBoardViewOnShow();
+    if (!hidden || wasHidden) return;
+    if (settings.resetBoardOnShow) resetBoardViewOnHide();
   },
+  { flush: "sync" },
 );
 
 // 鼠标靠近看板底部 / 正在拖动 / Shift+滚轮时，把横向滚动条亮出来
@@ -855,6 +897,8 @@ async function endColumnDrag() {
       :index="searchIndex"
       :scopes="searchScopes"
       @update:query="onSearchInput"
+      @composition-start="onSearchCompositionStart"
+      @composition-end="onSearchCompositionEnd"
       @toggle-scope="toggleSearchScope"
       @prev="stepSearch(-1)"
       @next="stepSearch(1)"
