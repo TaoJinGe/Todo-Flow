@@ -32,7 +32,7 @@ var trayIcon []byte
 var appIcon []byte
 
 // version 由构建时 -ldflags "-X main.version=x.y.z" 注入。
-var version = "0.2.70"
+var version = "0.2.71"
 
 func main() {
 	dataDir := platform.DefaultDataDir()
@@ -134,6 +134,11 @@ func main() {
 	hub.SetApp(app)
 
 	desktop = platform.NewDesktop(app, hub, settingsStore, dataDir, trayIcon, appIcon)
+	app.Event.On(core.EventHideReady, func(_ *application.CustomEvent) {
+		if desktop != nil {
+			desktop.ConfirmHide()
+		}
+	})
 	syncEngine.OnStatus = func(status model.SyncStatus) {
 		desktop.SetSyncState(status.State)
 	}

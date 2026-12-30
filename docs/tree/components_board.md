@@ -2,7 +2,7 @@
 
 > 覆盖看板视图组件。修改影响看板列、卡片与跨列拖拽。
 
-frontend/src/components/board/BoardView.vue —— 看板容器：按分组维度生成列并处理拖放落点；主页面固定 groupBy=list（一列一清单）；「添加分组」点击后原地变输入框；空白区域按住可拖动平移、底部横向滚动条按需显示；顶部搜索的多范围匹配/列标题定位/点击外部清空，输入法组合与 600ms 防抖后定位（Enter 立即），正文命中只高亮任务卡不打开详情，窗口进入隐藏时按 window.resetBoardOnShow 立即复位看板滚动和搜索状态（关联 FLOW_ID：BOARD_LOAD_001、BOARD_DRAG_001、BOARD_SECTION_001、BOARD_PAN_001、BOARD_SEARCH_001、WINDOW_TOGGLE_001）
+frontend/src/components/board/BoardView.vue —— 看板容器：按分组维度生成列并处理拖放落点；主页面固定 groupBy=list（一列一清单）；「添加分组」点击后原地变输入框；空白区域按住可拖动平移、底部横向滚动条按需显示；顶部搜索的多范围匹配/列标题定位/点击外部清空，输入法组合与 600ms 防抖后定位（Enter 立即），正文命中只高亮任务卡不打开详情，隐藏前收到 app:before-hide（ui.boardResetNonce）按 window.resetBoardOnShow 复位看板滚动和搜索状态，等双帧完成后再隐藏（关联 FLOW_ID：BOARD_LOAD_001、BOARD_DRAG_001、BOARD_SECTION_001、BOARD_PAN_001、BOARD_SEARCH_001、WINDOW_TOGGLE_001）
 frontend/src/components/board/BoardColumn.vue —— 单列容器：列头（点击标题原地改名、••• 菜单删除；标题弹性占满剩余宽度、仅超出整列才省略，标题行右侧“+”已移除 v0.2.67；看板列标题搜索命中时高亮片段）、添加任务固定在列体第一行、活动任务卡片，并把已完成任务折叠在列底部；任务/正文命中时给当前 TaskCard 传 search-active 使其显示搜索命中框（影响看板列）（关联 FLOW_ID：BOARD_QUICK_ADD_001、BOARD_SECTION_001、BOARD_SEARCH_001）
 frontend/src/components/board/BoardColumnMenu.vue —— 列右键/⋯ 菜单：Teleport 到 body 的 fixed 菜单，视口夹取，整套看板同一时刻只开一个（关联 FLOW_ID：BOARD_MENU_001）
 app/platform/autostart.go —— 开机自启与静默启动（--silent）；autostart_windows.go 写 HKCU Run 注册表项；autostart_other.go 为非 Windows 占位（关联 FLOW_ID：APP_STARTUP_001）

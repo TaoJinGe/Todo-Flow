@@ -40,7 +40,7 @@ type Desktop struct {
 
 	// 窗口是否至少显示过一次；未显示过时不要用隐藏窗口的临时几何覆盖已保存状态。
 	windowShown atomic.Bool
-
+	hideFlow    hideFlow
 	// OnSync 与 OnCheckUpdate 由 main 注入，避免平台层依赖业务服务。
 	OnSync        func()
 	OnCheckUpdate func()
@@ -173,8 +173,7 @@ func (d *Desktop) registerWindowEvents() {
 		action, _ := d.settings.Get("window.minimizeAction")
 		if action == "tray" {
 			time.AfterFunc(30*time.Millisecond, func() {
-				w.Hide()
-				d.hub.Emit(core.EventVisibility, false)
+				d.hideWindow(false)
 			})
 		}
 	})

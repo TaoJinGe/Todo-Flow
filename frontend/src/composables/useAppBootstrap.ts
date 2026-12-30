@@ -1,4 +1,4 @@
-import { onBeforeUnmount, onMounted, watch } from "vue";
+import { nextTick, onBeforeUnmount, onMounted, watch } from "vue";
 import { useRouter, useRoute } from "vue-router";
 import { useI18n } from "vue-i18n";
 import { platform, isWeb } from "../platform";
@@ -97,6 +97,22 @@ export function useAppBootstrap() {
     if (route.path === "/") router.replace(target[page] ?? "/");
   }
 
+  // 后端在隐藏窗口前发 app:before-hide；先复位看板并等复位画面完成两帧绘制，
+  // 再回传 app:hide-ready，让后端真正隐藏窗口，避免重显时先闪旧画面。
+  async function handleBeforeHide() {
+    ui.requestBoardReset();
+    await nextTick();
+    if (!document.hidden) {
+      await Promise.race([
+        new Promise<void>((resolve) => {
+          requestAnimationFrame(() => requestAnimationFrame(() => resolve()));
+        }),
+        new Promise<void>((resolve) => window.setTimeout(resolve, 120)),
+      ]);
+    }
+    await platform.events.emit("app:hide-ready");
+  }
+
   function subscribeEvents() {
     const events = platform.events;
     disposers.push(
@@ -146,6 +162,9 @@ export function useAppBootstrap() {
       }),
       events.on("app:visibility", (visible: boolean) => {
         ui.windowHidden = !visible;
+      }),
+      events.on("app:before-hide", () => {
+        void handleBeforeHide();
       }),
       events.on("app:close-request", async () => {
         const quit = await ui.askConfirm({

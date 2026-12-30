@@ -76,14 +76,10 @@ func (d *Desktop) applyOpenStyle() {
 }
 
 // HideWindow 隐藏窗口到托盘，不退出进程。
+// 开启 window.resetBoardOnShow 时先让前端复位并在隐藏前完成一帧绘制，
+// 前端回传 app:hide-ready 后（或 200ms 兜底）才真正隐藏，避免重显闪旧画面。
 func (d *Desktop) HideWindow() {
-	if d.Window == nil {
-		return
-	}
-	// 关闭到托盘/隐藏前记下当前窗口状态，下次打开时"恢复上次状态"才拿得到最后关闭时的样式。
-	d.SaveWindowState()
-	d.Window.Hide()
-	d.hub.Emit(core.EventVisibility, false)
+	d.hideWindow(true)
 }
 
 // ToggleWindow 按“前台则隐藏、后台则置前”的规则切换。

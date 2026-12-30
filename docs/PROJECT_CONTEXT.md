@@ -885,3 +885,16 @@ Todo Flow 已具备日常使用的完整功能与可复现验证记录，Windows
 - 测试：`go vet ./...`、`go test ./...`、`gofmt -l`、`vue-tsc --noEmit`、vitest 76 通过、`npm run build`、`go test ./tools/releasecheck` 通过。
 - 未验证：真实输入法候选窗（合成 composition 事件）；真实鼠标/触控板手势；真实重启；代码签名、Docker、macOS/Linux/ARM64。
 - 教训：输入法保护要同时对组合态和防抖计时做取消/重排，并给 Enter 加 isComposing 守卫；正文命中不能复用“打开详情”行为，只用 card-level 高亮；隐藏时复位要监听 hidden 变 true 并用同步 watcher，避免重显时一帧旧位置。
+
+## 92. 隐藏前预复位握手消除重显闪动（2026-12-30，v0.2.71）
+
+- 现象：v0.2.70 把复位放在窗口隐藏事件，但用户仍看到重显时闪一下/像加载一下；该功能之前（保留旧滚动位置）不会闪。
+- 根因：WebView2 在窗口隐藏时不重绘；DOM 虽在隐藏时已清空，最后呈现的一帧仍是旧滚动/搜索画面。重新显示时 WebView 先呈现旧帧再刷新，产生闪动。
+- 修复：隐藏前先复位并完成一帧：
+  - 后端 `Desktop.HideWindow()` → `hideWindow(true)`；`window_hide_flow.go` 的 `hideFlow` 在开启 `window.resetBoardOnShow` 时设置 pending、启动 200ms fallback、发 `app:before-hide`，收到前端 `app:hide-ready`（`main.go` 的 `app.Event.On(core.EventHideReady)` → `ConfirmHide()`）后才 `hideNow`（SaveWindowState/Hide/Emit false）；设置关闭直接 `hideNow`；minimize-to-tray 走 `hideWindow(false)`。
+  - 前端 `useAppBootstrap` 监听 `app:before-hide` → `ui.requestBoardReset()` → `nextTick` → 双 `requestAnimationFrame`（120ms 竞速）→ `platform.events.emit("app:hide-ready")`；`ui` 新增 `boardResetNonce`/`requestBoardReset`；BoardView `watch(() => ui.boardResetNonce, resetBoardViewBeforeHide, {flush:"sync"})` 取代原 `ui.windowHidden` watch。
+  - 新增 Hub 事件 `app:before-hide` / `app:hide-ready`；`window_hide_flow.go` 新文件；desktop.go 加隐藏协调字段并调整 minimize 路径（仍 ≤300 行）。
+- 验证：用真实 `HideWindow()`/`ShowWindow()` 绑定（不是模拟 visibility 事件）记录 rAF：隐藏前旧帧（scrollLeft≈5.6、首列 scrollTop=200、query 导入、1 个高亮）→ 仍 `document.hidden=false` 时出现复位帧（left=0、全列 top=0、无 query/勾选/高亮）→ 然后才隐藏 → 显示后第一帧直接复位。`resetBoardOnShow=false` 时真实隐藏/显示均保留状态。另经 CDP 真实隐藏，不靠手动派发 visibility。
+- 测试：`go vet ./...`、`go test ./...`、`gofmt -l`、`vue-tsc --noEmit`、vitest 76、`npm run build`、`go test ./tools/releasecheck` 通过。
+- 未验证：无 CDP 附着的肉眼观感；真实输入法候选窗；真实重启；代码签名、Docker、macOS/Linux/ARM64。
+- 教训：仅改 DOM 状态不等于下一帧已呈现；对有“窗口恢复旧帧”问题的 WebView2，需要在窗口仍可见时完成重绘并握手后再隐藏。

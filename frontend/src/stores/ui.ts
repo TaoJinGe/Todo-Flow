@@ -51,8 +51,12 @@ export const useUiStore = defineStore("ui", {
     searchQuery: "",
     pageTitle: "",
     windowHidden: false,
+    boardResetNonce: 0,
   }),
   actions: {
+    requestBoardReset() {
+      this.boardResetNonce += 1;
+    },
     // 设置改成可移动的悬浮窗：任意位置都能打开，不需要路由
     openSettings(section = "general") {
       this.settingsSection = section;

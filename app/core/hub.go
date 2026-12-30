@@ -22,6 +22,8 @@ const (
 	EventBeforeQuit      = "app:before-quit"
 	EventCloseRequest    = "app:close-request"
 	EventVisibility      = "app:visibility"
+	EventBeforeHide      = "app:before-hide"
+	EventHideReady       = "app:hide-ready"
 	EventShortcutFailed  = "shortcut:failed"
 )
 

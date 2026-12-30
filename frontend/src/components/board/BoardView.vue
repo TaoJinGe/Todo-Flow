@@ -646,9 +646,10 @@ const panning = ref(false);
 let shiftTimer: ReturnType<typeof setTimeout> | null = null;
 let panStart = { x: 0, left: 0, active: false };
 
-// 主窗口刚进入隐藏状态时，按设置把看板复位到初始视图（最左、各列顶部，并退出搜索）。
-// 在隐藏时完成，重新显示时不会先看到旧位置再瞬间跳动。
-function resetBoardViewOnHide() {
+// 后端在隐藏前发 app:before-hide（ui.boardResetNonce +1）；这里立即把看板复位到初始视图
+// （最左、各列顶部，并退出搜索）。等这次复位绘制完成后，前端才回传 hide-ready 让窗口隐藏，
+// 这样重新显示时的最后一帧/第一帧都已是复位后的状态，不会闪旧画面。
+function resetBoardViewBeforeHide() {
   const root = scroller.value;
   if (root) {
     root.scrollLeft = 0;
@@ -661,10 +662,9 @@ function resetBoardViewOnHide() {
 }
 
 watch(
-  () => ui.windowHidden,
-  (hidden, wasHidden) => {
-    if (!hidden || wasHidden) return;
-    if (settings.resetBoardOnShow) resetBoardViewOnHide();
+  () => ui.boardResetNonce,
+  () => {
+    if (settings.resetBoardOnShow) resetBoardViewBeforeHide();
   },
   { flush: "sync" },
 );
