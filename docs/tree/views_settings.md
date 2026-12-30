@@ -5,7 +5,7 @@
 frontend/src/views/settings/SettingsView.vue —— 设置页容器：分区导航、搜索与 /settings/:section 路由映射（影响设置中心入口）（关联 FLOW_ID：SETTINGS_SEARCH_001）
 frontend/src/views/settings/SettingsGeneral.vue —— 通用设置：语言、单实例、默认页面与恢复上次位置（影响启动与语言）（关联 FLOW_ID：SETTINGS_SAVE_001、SETTINGS_LANGUAGE_001）
 frontend/src/views/settings/SettingsLaunch.vue —— 启动设置：开机自启、启动模式与初始窗口（影响启动行为）（关联 FLOW_ID：SETTINGS_SAVE_001、AUTOSTART_001）
-frontend/src/views/settings/SettingsWindow.vue —— 窗口设置：关闭/最小化行为、置顶与位置尺寸记忆（影响窗口行为）（关联 FLOW_ID：WINDOW_CLOSE_001、WINDOW_HIDE_001、SETTINGS_SAVE_001）
+frontend/src/views/settings/SettingsWindow.vue —— 窗口设置：关闭/最小化行为、置顶/呼出激活/重新显示时复位看板开关、位置尺寸记忆（影响窗口行为）（关联 FLOW_ID：WINDOW_CLOSE_001、WINDOW_HIDE_001、WINDOW_TOGGLE_001、SETTINGS_SAVE_001）
 frontend/src/views/settings/SettingsShortcuts.vue —— 快捷键设置：全局与内部快捷键录制（影响快捷键可用性）（关联 FLOW_ID：SHORTCUT_REGISTER_001、SETTINGS_SAVE_001）
 frontend/src/views/settings/SettingsAppearance.vue —— 外观设置：主题、强调色、字号、缩放与密度（影响全站视觉）（关联 FLOW_ID：SETTINGS_SAVE_001）
 frontend/src/views/settings/SettingsTasks.vue —— 任务设置：默认视图、显示已完成、卡片字段与删除确认（影响任务展示）（关联 FLOW_ID：SETTINGS_SAVE_001）

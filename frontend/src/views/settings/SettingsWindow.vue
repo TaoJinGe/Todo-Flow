@@ -27,6 +27,9 @@ const { t } = useI18n();
     <SettingRow setting-key="window.activateOnShow">
       <SettingToggle setting-key="window.activateOnShow" />
     </SettingRow>
+    <SettingRow setting-key="window.resetBoardOnShow">
+      <SettingToggle setting-key="window.resetBoardOnShow" />
+    </SettingRow>
     <SettingRow setting-key="window.restoreLastState">
       <SettingToggle setting-key="window.restoreLastState" />
     </SettingRow>

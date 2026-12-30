@@ -3,15 +3,17 @@
 import { computed, ref } from "vue";
 import { useI18n } from "vue-i18n";
 import AppIcon from "../common/AppIcon.vue";
+import type { BoardSearchScope, BoardSearchScopes } from "../../utils/boardSearch";
 
 const props = defineProps<{
   query: string;
   count: number;
   index: number;
-  pending?: boolean;
+  scopes: BoardSearchScopes;
 }>();
 const emit = defineEmits<{
   "update:query": [value: string];
+  "toggle-scope": [scope: BoardSearchScope];
   prev: [];
   next: [];
   clear: [];
@@ -23,6 +25,13 @@ const { t } = useI18n();
 const input = ref<HTMLInputElement | null>(null);
 
 const hasQuery = computed(() => props.query.trim().length > 0);
+const hasScope = computed(() => props.scopes.column || props.scopes.task || props.scopes.body);
+const needsScope = computed(() => hasQuery.value && !hasScope.value);
+const scopeOptions = computed<{ key: BoardSearchScope; label: string }[]>(() => [
+  { key: "column", label: t("board.searchScopeColumn") },
+  { key: "task", label: t("board.searchScopeTask") },
+  { key: "body", label: t("board.searchScopeBody") },
+]);
 const position = computed(() => (props.count === 0 ? "0/0" : `${props.index + 1}/${props.count}`));
 
 function onInput(event: Event) {
@@ -58,8 +67,22 @@ function onKey(event: KeyboardEvent) {
         <AppIcon name="x" :size="13" />
       </button>
     </div>
-    <kbd v-if="props.pending" class="hint">{{ t("board.searchHint") }}</kbd>
-    <template v-else-if="hasQuery">
+    <div class="scopes" role="group" :aria-label="t('board.searchScopeGroup')">
+      <button
+        v-for="option in scopeOptions"
+        :key="option.key"
+        type="button"
+        class="scope"
+        :class="{ active: props.scopes[option.key] }"
+        :aria-pressed="props.scopes[option.key]"
+        @click="emit('toggle-scope', option.key)"
+      >
+        <span class="scope-box"><AppIcon v-if="props.scopes[option.key]" name="check" :size="10" /></span>
+        {{ option.label }}
+      </button>
+    </div>
+    <kbd v-if="needsScope" class="hint">{{ t("board.searchScopeHint") }}</kbd>
+    <template v-else-if="hasQuery && hasScope">
       <span class="counter">{{ position }}</span>
       <button type="button" class="icon" :title="t('board.searchPrev')" :disabled="count === 0" @click="emit('prev')">
         <AppIcon name="chevronLeft" :size="14" />
@@ -85,7 +108,9 @@ function onKey(event: KeyboardEvent) {
   display: flex;
   align-items: center;
   gap: 8px;
+  flex: 0 1 auto;
   width: clamp(220px, 30vw, 460px);
+  min-width: 120px;
   height: 38px;
   padding: 0 12px;
   border-radius: 12px;
@@ -102,6 +127,49 @@ function onKey(event: KeyboardEvent) {
   border-color: var(--accent);
   box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 18%, transparent);
   color: var(--accent);
+}
+.scopes {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex: none;
+}
+.scope {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 28px;
+  padding: 0 8px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--bg-elevated);
+  color: var(--text-secondary);
+  font-size: calc(12px * var(--fs-scale, 1));
+  white-space: nowrap;
+}
+.scope:hover {
+  background: var(--bg-hover);
+  color: var(--text);
+}
+.scope.active {
+  color: var(--accent);
+  border-color: color-mix(in srgb, var(--accent) 45%, var(--border));
+  background: color-mix(in srgb, var(--accent) 10%, var(--bg-elevated));
+}
+.scope-box {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 13px;
+  height: 13px;
+  border: 1px solid currentColor;
+  border-radius: 3px;
+  line-height: 0;
+}
+.scope.active .scope-box {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
 }
 .input {
   flex: 1;

@@ -41,7 +41,7 @@ frontend/src/platform/ —— 桌面/Web 平台适配层，页面只依赖此层
 frontend/src/router/ —— 哈希路由表（影响页面可达性）
 frontend/src/stores/ —— Pinia 状态：任务/清单/标签/设置/UI/同步（影响全局状态）
 frontend/src/styles/ —— 全局样式与主题变量（影响全站视觉）
-frontend/src/utils/ —— 日期、格式、农历、节假日、Markdown、自然语言等工具（影响各页面逻辑）
+frontend/src/utils/ —— 日期、格式、农历、节假日、Markdown、自然语言、看板搜索/列标题等工具（影响各页面逻辑）
 frontend/src/views/ —— 页面级视图（影响路由页面）
 frontend/src/views/settings/ —— 设置中心分区页面（影响设置页）
 
@@ -49,7 +49,7 @@ frontend/src/views/settings/ —— 设置中心分区页面（影响设置页�
 
 frontend/src/styles/theme.css —— 全局主题 CSS 变量（颜色/间距/字号/动效），修改影响全站样式
 frontend/src/styles/base.css —— 全局基础样式与通用布局，修改影响多个页面
-frontend/src/styles/board-column.css —— 看板单列样式（列头标题弹性占满宽度、仅超出整列才省略；添加任务首行 / 已办折叠），由 BoardColumn.vue 引入，修改影响看板列
+frontend/src/styles/board-column.css —— 看板单列样式（列头标题弹性占满宽度、仅超出整列才省略；列标题搜索高亮；添加任务首行 / 已办折叠），由 BoardColumn.vue 引入，修改影响看板列
 frontend/src/styles/board-view.css —— 看板容器样式（横向滚动 / 添加分组），由 BoardView.vue 引入，修改影响看板视图
 frontend/src/components/layout/AppSidebar.vue —— 全局侧边栏容器，修改影响所有页面左侧结构
 frontend/src/components/layout/TopBar.vue —— 全局顶栏：标题 + 无边框窗口按钮 + 拖拽区，修改影响所有页面顶部与窗口控制（关联 FLOW_ID：WINDOW_CONTROL_001）
@@ -57,7 +57,7 @@ frontend/src/components/common/ModalShell.vue —— 全局弹层外壳，修改
 frontend/src/components/task/TaskDetail.vue —— 任务详情主体，修改影响任务编辑全流程（关联 FLOW_ID：TASK_UPDATE_001）
 frontend/src/components/task/QuickAddModal.vue —— 快速添加弹窗与自然语言输入（影响任务创建入口）（关联 FLOW_ID：TASK_CREATE_001）
 frontend/src/stores/tasks.ts —— 任务全局状态与动作，修改影响列表/看板/详情/搜索（关联 FLOW_ID：TASK_CREATE_001、TASK_BULK_001、TASK_MOVE_001）
-frontend/src/stores/settings.ts —— 设置状态与平台副作用，修改影响主题、语言、快捷键与默认视图（关联 FLOW_ID：SETTINGS_SAVE_001、SETTINGS_LANGUAGE_001）
+frontend/src/stores/settings.ts —— 设置状态与平台副作用，修改影响主题、语言、快捷键、默认视图与 resetBoardOnShow 复位看板（关联 FLOW_ID：SETTINGS_SAVE_001、SETTINGS_LANGUAGE_001、WINDOW_TOGGLE_001）
 frontend/src/platform/types.ts —— 平台适配层方法签名权威定义，修改影响全部页面调用
 frontend/src/locales/zh-CN.ts —— 简体中文主文案基准，新增键需同步其他语言
 frontend/src/platform/web/ —— Web 客户端平台层：IndexedDB 仓储、同步引擎、查询与适配器（影响浏览器端离线与同步）

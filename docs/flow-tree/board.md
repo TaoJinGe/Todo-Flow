@@ -91,15 +91,15 @@
 - 验证方式：把最右列拖到左边缘悬停 1.2s，断言 `scrollLeft` 由最大值降到 0、虚位变成第 1 位、松手后顺序落库；再拖到右边缘，断言松手后 600ms `scrollLeft` 不再变化。
 ## BOARD_SEARCH_001
 - FLOW_ID：BOARD_SEARCH_001
-- 功能名称：看板顶部搜索（标题/正文定位 + 多结果切换）
-- 入口页面：看板视图标题栏中间的搜索框（`#board-search-slot`，绝对定位不占头部高度）
-- 触发点：输入后按 Enter 才提交（`committedQuery`）、‹ › 切换、Esc 清空
-- 前端文件：`frontend/src/components/board/BoardSearch.vue`、`frontend/src/components/board/BoardView.vue`
-- 前端函数或事件：`searchMatches`（computed）→ `applySearchMatch()` → `scrollIntoView` + `.search-hit` 高亮；`stepSearch()` 循环切换；正文命中时 `tasks.select()`
+- 功能名称：看板顶部搜索（看板/任务/正文多选筛选 + 实时定位 + 多结果切换）
+- 入口页面：看板视图标题栏的搜索框（`#board-search-slot`，绝对定位不占头部高度）；筛选按钮紧贴搜索框右侧
+- 触发点：勾选三个筛选按钮（看板/任务/正文，可多选）后在输入框打字即时搜索（无需回车）；‹ › 切换、Enter 回到第一条、Esc 清空；点击搜索区域外任何位置清空关键词、取消全部筛选并清除高亮
+- 前端文件：`frontend/src/components/board/BoardSearch.vue`、`frontend/src/components/board/BoardView.vue`、`frontend/src/components/board/BoardColumn.vue`、`frontend/src/utils/boardSearch.ts`、`frontend/src/utils/boardColumnLabel.ts`
+- 前端函数或事件：`searchScopes` → `buildBoardSearchMatches()` 按 **看板列标题 → 任务标题 → 任务正文** 生成有序结果；`watch([searchQuery, scopes])` 实时重算并把 `searchIndex` 置 0 → `applySearchMatch()` → `scrollIntoView`；列标题命中定位/高亮 `.name`，任务标题命中高亮卡片，正文命中同时 `tasks.select()`；`stepSearch()` 循环切换；点击外部 `clearSearch()`
 - API/后端入口：无（纯前端内存匹配）
 - 后端核心文件：无
 - 数据影响：只读，不改任务、不产生 `changes`
-- 状态变化：`searchQuery`（输入值）、`committedQuery`（提交值）、`searchIndex`；命中卡片保持 `search-hit` 类直到切换/清空；切换时上一列 `.col-body` 复位 `scrollTo({top:0})`
-- 关联功能：BOARD_LOAD_001、TASK_DETAIL_001
+- 状态变化：`searchQuery`、`searchScopes`（三个独立勾选）、`searchIndex`、`markActive`/`searchTerm`/`searchTaskId`/`searchColumnKey`；未勾选任何筛选且输入非空时显示「先勾选搜索范围」，无结果；命中列只高亮当前列标题，命中任务只高亮当前卡片；切换时上一列 `.col-body` 复位 `scrollTop=0`；点击搜索区域外立即清空搜索框、三个勾选和高亮
+- 关联功能：BOARD_LOAD_001、TASK_DETAIL_001、WINDOW_TOGGLE_001（重新显示时清空搜索状态）
 - 风险等级：低
-- 验证方式：搜索某张卡片标题断言计数为 `1/1` 且卡片带 `search-hit`；给任务写正文后搜正文词断言详情自动打开；搜索不存在词断言 `0/0` 且不滚动。
+- 验证方式：仅勾选「看板」输入「导入」断言 2 个列标题命中且首条定位「导入清单」；再勾选「任务」断言结果按看板→任务→正文排序；不按回车即出现计数/高亮；只勾选「正文」搜备注词断言只命中正文并打开详情；未勾选筛选时输入显示「先勾选搜索范围」；点击任意任务/空白后断言 `input.value===''`、`.scope.active` 为 0、`.search-mark` 为 0；运行 `npx vitest run src/utils/boardSearch.test.ts`。

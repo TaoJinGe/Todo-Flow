@@ -76,6 +76,7 @@ var Items = []Item{
 	s("window.minimizeAction", "string", "taskbar", ScopeLocal, CategoryWindow),
 	s("window.alwaysOnTop", "boolean", "false", ScopeLocal, CategoryWindow),
 	s("window.activateOnShow", "boolean", "true", ScopeLocal, CategoryWindow),
+	s("window.resetBoardOnShow", "boolean", "true", ScopeLocal, CategoryWindow),
 	s("window.restoreLastState", "boolean", "true", ScopeLocal, CategoryWindow),
 	s("window.rememberSize", "boolean", "true", ScopeLocal, CategoryWindow),
 	s("window.rememberPosition", "boolean", "true", ScopeLocal, CategoryWindow),

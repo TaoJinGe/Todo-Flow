@@ -45,6 +45,9 @@ export const useSettingsStore = defineStore("settings", {
     showTaskCounts(state): boolean {
       return state.values["appearance.showTaskCounts"] !== "false";
     },
+    resetBoardOnShow(state): boolean {
+      return state.values["window.resetBoardOnShow"] !== "false";
+    },
     showCompleted(state): boolean {
       return state.values["appearance.showCompleted"] !== "false";
     },

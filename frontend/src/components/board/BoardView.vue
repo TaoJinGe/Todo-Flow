@@ -14,7 +14,14 @@ import { useTaskDrag } from "../../composables/useTaskDrag";
 import BoardColumn from "./BoardColumn.vue";
 import BoardColumnMenu from "./BoardColumnMenu.vue";
 import BoardSearch from "./BoardSearch.vue";
-import { stripMarks } from "../../utils/bodyDoc";
+import {
+  buildBoardSearchMatches,
+  emptyBoardSearchScopes,
+  hasBoardSearchScope,
+  type BoardSearchScope,
+  type BoardSearchScopes,
+} from "../../utils/boardSearch";
+import { boardColumnLabel } from "../../utils/boardColumnLabel";
 import { bumpUsage, listUsage } from "../../composables/useListUsage";
 import EmptyState from "../common/EmptyState.vue";
 import AppIcon from "../common/AppIcon.vue";
@@ -224,12 +231,14 @@ function onScrollerWheel(event: WheelEvent) {
 }
 
 onMounted(() => {
+  document.addEventListener("pointerdown", onDocPointerDown, true);
   scroller.value?.addEventListener("wheel", onScrollerWheel, { passive: false });
   // 任何一列开始滚动或开始交互时，其余列一律复位到顶部
   scroller.value?.addEventListener("scroll", onAnyColumnScroll, true);
   scroller.value?.addEventListener("pointerdown", onColumnPointerDownCapture, true);
 });
 onBeforeUnmount(() => {
+  document.removeEventListener("pointerdown", onDocPointerDown, true);
   scroller.value?.removeEventListener("wheel", onScrollerWheel);
   scroller.value?.removeEventListener("scroll", onAnyColumnScroll, true);
   scroller.value?.removeEventListener("pointerdown", onColumnPointerDownCapture, true);
@@ -376,31 +385,26 @@ const visibleColumns = computed(() => {
   return sorted;
 });
 
-/* ---------- 顶部搜索：回车才搜索，标题与正文都能定位 ---------- */
+/* ---------- 顶部搜索：多选范围、实时定位与高亮 ---------- */
 
-type SearchMatch = { columnKey: string; taskId: string; field: "title" | "body" };
-
-const searchQuery = ref(""); // 输入框里的文字
-const committedQuery = ref(""); // 按回车后才生效的关键字
+const searchQuery = ref("");
 const searchIndex = ref(0);
+const searchScopes = ref<BoardSearchScopes>(emptyBoardSearchScopes());
+const searchColumns = computed(() =>
+  visibleColumns.value.map((column) => ({
+    key: column.key,
+    label: boardColumnLabel(column.label, (key) => t(key)),
+    tasks: column.tasks ?? [],
+  })),
+);
+const searchMatches = computed(() =>
+  buildBoardSearchMatches(searchQuery.value, searchScopes.value, searchColumns.value),
+);
+const searchHasScope = computed(() => hasBoardSearchScope(searchScopes.value));
 
-const searchMatches = computed<SearchMatch[]>(() => {
-  const q = committedQuery.value.trim().toLowerCase();
-  if (!q) return [];
-  const out: SearchMatch[] = [];
-  for (const column of visibleColumns.value) {
-    for (const task of column.tasks ?? []) {
-      if ((task.title || "").toLowerCase().includes(q)) {
-        out.push({ columnKey: column.key, taskId: task.id, field: "title" });
-      }
-      // 正文里带 [[tf:id]] 标记，去掉后再匹配
-      if (stripMarks(task.notes || "").toLowerCase().includes(q)) {
-        out.push({ columnKey: column.key, taskId: task.id, field: "body" });
-      }
-    }
-  }
-  return out;
-});
+function toggleSearchScope(scope: BoardSearchScope) {
+  searchScopes.value = { ...searchScopes.value, [scope]: !searchScopes.value[scope] };
+}
 
 // 搜索高亮：只在命中的文字上加浅黄底（不再给整张卡片描边）
 const markActive = ref(false);
@@ -410,27 +414,31 @@ function columnOf(el: HTMLElement): HTMLElement | null {
   return el.closest<HTMLElement>(".column");
 }
 
-// 点搜索框以外任何位置：取消高亮（保留关键字，‹ › 仍可继续切换）
+// 点搜索区域以外任何位置：清空关键字、取消全部筛选并取消高亮。
 function onDocPointerDown(event: PointerEvent) {
   const target = event.target as HTMLElement | null;
   if (target?.closest?.(".board-search")) return;
-  clearHighlight();
+  if (searchQuery.value || searchHasScope.value || markActive.value) {
+    clearSearch();
+    (document.activeElement as HTMLElement | null)?.blur?.();
+  }
 }
 
 function clearHighlight() {
   markActive.value = false;
-  document.removeEventListener("pointerdown", onDocPointerDown, true);
 }
 
-const searchTerm = computed(() => (markActive.value ? committedQuery.value.trim() : ""));
-// 只标注当前定位到的那一条任务，其它命中项等按到它时才高亮
+const searchTerm = computed(() => (markActive.value ? searchQuery.value.trim() : ""));
+const activeMatch = computed(() => (markActive.value ? searchMatches.value[searchIndex.value] : undefined));
+// 只标注当前定位到的那一条任务/列，其它命中项等按到它时才高亮
 const searchTaskId = computed(() => {
-  if (!markActive.value) return "";
-  return searchMatches.value[searchIndex.value]?.taskId ?? "";
+  return activeMatch.value && activeMatch.value.field !== "column" ? activeMatch.value.taskId : "";
 });
+const searchColumnKey = computed(() =>
+  activeMatch.value?.field === "column" ? activeMatch.value.columnKey : "",
+);
 function markHighlight() {
   markActive.value = true;
-  document.addEventListener("pointerdown", onDocPointerDown, true);
 }
 
 // 把除 keep 之外的列都滚回顶部：任何时刻只允许一列停在滚动位置
@@ -465,15 +473,24 @@ async function applySearchMatch() {
     return;
   }
   await nextTick();
-  const el = document.querySelector<HTMLElement>(`[data-task-id="${match.taskId}"]`);
-  if (!el) return;
-  const column = columnOf(el);
   // 上一条的列（哪怕同列）先复位到顶部，再定位到新的一条
   if (lastColumnEl) {
     const body = lastColumnEl.querySelector<HTMLElement>(".col-body");
     if (body) body.scrollTop = 0;
   }
-  lastColumnEl = column;
+  if (match.field === "column") {
+    const column = Array.from(scroller.value?.querySelectorAll<HTMLElement>(".column") ?? []).find(
+      (el) => el.dataset.columnKey === match.columnKey,
+    );
+    if (!column) return;
+    lastColumnEl = column;
+    markHighlight();
+    column.scrollIntoView({ block: "nearest", inline: "center", behavior: "smooth" });
+    return;
+  }
+  const el = document.querySelector<HTMLElement>(`[data-task-id="${match.taskId}"]`);
+  if (!el) return;
+  lastColumnEl = columnOf(el);
   markHighlight();
   // 横向滚到那一列、纵向滚到那张卡片
   el.scrollIntoView({ block: "center", inline: "center", behavior: "smooth" });
@@ -483,32 +500,17 @@ async function applySearchMatch() {
 
 function onSearchInput(value: string) {
   searchQuery.value = value;
-  // 清空输入框就立刻退出搜索状态（不再边打边跳）
-  if (!value.trim()) {
-    committedQuery.value = "";
-    searchIndex.value = 0;
-    clearHighlight();
-    lastColumnEl = null;
-  }
 }
 
-// 回车：提交关键字并跳到第一个命中
+// Enter 不再是搜索的前提；仍然可用于重新从第一条开始。
 function submitSearch() {
-  const q = searchQuery.value.trim();
-  if (!q) {
+  if (!searchQuery.value.trim()) {
     clearSearch();
     return;
   }
-  committedQuery.value = q;
   searchIndex.value = 0;
-  lastColumnEl = null;
   void applySearchMatch();
 }
-
-const searchPending = computed(() => {
-  const typed = searchQuery.value.trim();
-  return typed.length > 0 && typed !== committedQuery.value.trim();
-});
 
 // 回到第一条结果
 function goFirstSearch() {
@@ -526,11 +528,25 @@ function stepSearch(delta: number) {
 
 function clearSearch() {
   searchQuery.value = "";
-  committedQuery.value = "";
+  searchScopes.value = emptyBoardSearchScopes();
   searchIndex.value = 0;
   clearHighlight();
   lastColumnEl = null;
 }
+
+// 实时搜索：输入、勾选/取消范围后立刻定位第一条；无需按 Enter。
+watch(
+  [searchQuery, () => searchScopes.value.column, () => searchScopes.value.task, () => searchScopes.value.body],
+  () => {
+    searchIndex.value = 0;
+    lastColumnEl = null;
+    if (!searchQuery.value.trim() || !searchHasScope.value) {
+      clearHighlight();
+      return;
+    }
+    void applySearchMatch();
+  },
+);
 /* ---------- 列拖拽（指针实现：整列浮起跟手，其余列实时让位） ---------- */
 
 // 列菜单：全局只有一个，Teleport 到 body 并按视口夹取位置
@@ -589,6 +605,27 @@ const barVisible = ref(false);
 const panning = ref(false);
 let shiftTimer: ReturnType<typeof setTimeout> | null = null;
 let panStart = { x: 0, left: 0, active: false };
+
+// 从隐藏状态重新显示时，按设置把看板复位到初始视图（最左、各列顶部，并退出搜索）。
+function resetBoardViewOnShow() {
+  const root = scroller.value;
+  if (root) {
+    root.scrollLeft = 0;
+    root.scrollTop = 0;
+    for (const body of Array.from(root.querySelectorAll<HTMLElement>(".col-body"))) {
+      body.scrollTop = 0;
+    }
+  }
+  clearSearch();
+}
+
+watch(
+  () => ui.windowHidden,
+  (hidden, wasHidden) => {
+    if (!wasHidden || hidden) return;
+    if (settings.resetBoardOnShow) resetBoardViewOnShow();
+  },
+);
 
 // 鼠标靠近看板底部 / 正在拖动 / Shift+滚轮时，把横向滚动条亮出来
 function onBoardPointerMove(event: PointerEvent) {
@@ -815,9 +852,10 @@ async function endColumnDrag() {
     <BoardSearch
       :query="searchQuery"
       :count="searchMatches.length"
-      :pending="searchPending"
       :index="searchIndex"
+      :scopes="searchScopes"
       @update:query="onSearchInput"
+      @toggle-scope="toggleSearchScope"
       @prev="stepSearch(-1)"
       @next="stepSearch(1)"
       @first="goFirstSearch"
@@ -866,6 +904,7 @@ async function endColumnDrag() {
           :renaming-column="renamingKey === column.key"
           :search-term="searchTerm"
           :search-task-id="searchTaskId"
+          :search-column-key="searchColumnKey"
           @rename-done="renamingKey = ''"
           @add-task="(title) => addTo(column.key, title)"
           @toggle="toggleTask(column.key, $event)"

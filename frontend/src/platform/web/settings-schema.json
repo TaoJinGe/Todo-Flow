@@ -16,6 +16,14 @@
     "restart": false
   },
   {
+    "key": "general.startupSilent",
+    "type": "boolean",
+    "default": "false",
+    "scope": "local",
+    "category": "general",
+    "restart": false
+  },
+  {
     "key": "general.singleInstance",
     "type": "boolean",
     "default": "true",
@@ -34,7 +42,7 @@
   {
     "key": "general.defaultPage",
     "type": "string",
-    "default": "today",
+    "default": "board",
     "scope": "synced",
     "category": "general",
     "restart": false
@@ -58,7 +66,7 @@
   {
     "key": "general.restoreLastLocation",
     "type": "boolean",
-    "default": "true",
+    "default": "false",
     "scope": "local",
     "category": "general",
     "restart": false
@@ -85,7 +93,7 @@
     "default": "normal",
     "scope": "local",
     "category": "launch",
-    "restart": true
+    "restart": false
   },
   {
     "key": "window.closeAction",
@@ -113,6 +121,14 @@
   },
   {
     "key": "window.activateOnShow",
+    "type": "boolean",
+    "default": "true",
+    "scope": "local",
+    "category": "window",
+    "restart": false
+  },
+  {
+    "key": "window.resetBoardOnShow",
     "type": "boolean",
     "default": "true",
     "scope": "local",
@@ -171,22 +187,6 @@
     "key": "shortcuts.global.quickAdd",
     "type": "string",
     "default": "Ctrl+Shift+A",
-    "scope": "local",
-    "category": "shortcuts",
-    "restart": false
-  },
-  {
-    "key": "shortcuts.global.inbox",
-    "type": "string",
-    "default": "Ctrl+Shift+I",
-    "scope": "local",
-    "category": "shortcuts",
-    "restart": false
-  },
-  {
-    "key": "shortcuts.global.today",
-    "type": "string",
-    "default": "Ctrl+Shift+T",
     "scope": "local",
     "category": "shortcuts",
     "restart": false
@@ -266,7 +266,7 @@
   {
     "key": "appearance.boardColumnWidth",
     "type": "number",
-    "default": "300",
+    "default": "320",
     "scope": "synced",
     "category": "appearance",
     "restart": false
@@ -274,7 +274,7 @@
   {
     "key": "appearance.cardFields",
     "type": "json",
-    "default": "[\"date\",\"priority\",\"tags\",\"subtasks\"]",
+    "default": "[\"date\",\"priority\",\"subtasks\"]",
     "scope": "synced",
     "category": "appearance",
     "restart": false
@@ -299,6 +299,22 @@
     "key": "appearance.animations",
     "type": "boolean",
     "default": "true",
+    "scope": "synced",
+    "category": "appearance",
+    "restart": false
+  },
+  {
+    "key": "appearance.wheelSpeed",
+    "type": "number",
+    "default": "2",
+    "scope": "synced",
+    "category": "appearance",
+    "restart": false
+  },
+  {
+    "key": "appearance.autoSortByUsage",
+    "type": "boolean",
+    "default": "false",
     "scope": "synced",
     "category": "appearance",
     "restart": false

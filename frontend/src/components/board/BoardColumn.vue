@@ -4,6 +4,8 @@ import { useI18n } from "vue-i18n";
 import type { TaskGroup } from "../../types";
 import TaskCard from "../task/TaskCard.vue";
 import AppIcon from "../common/AppIcon.vue";
+import { boardColumnLabel } from "../../utils/boardColumnLabel";
+import { splitHighlight } from "../../utils/boardSearch";
 
 const props = withDefaults(
   defineProps<{
@@ -20,8 +22,9 @@ const props = withDefaults(
     children?: Record<string, import("../../types").Task[]>;
     searchTerm?: string;
     searchTaskId?: string;
+    searchColumnKey?: string;
   }>(),
-  { showCount: true, showCompleted: false, draggableColumn: false, collapsed: false, sectionMode: false, listMode: false, floating: null, renamingColumn: false, searchTerm: "", searchTaskId: "" },
+  { showCount: true, showCompleted: false, draggableColumn: false, collapsed: false, sectionMode: false, listMode: false, floating: null, renamingColumn: false, searchTerm: "", searchTaskId: "", searchColumnKey: "" },
 );
 const emit = defineEmits<{
   dragStart: [taskId: string];
@@ -87,23 +90,14 @@ function cancelRename() {
 }
 
 const label = computed(() => {
-  const key = props.column.label;
-  const known: Record<string, string> = {
-    overdue: t("common.overdue"),
-    today: t("common.today"),
-    tomorrow: t("common.tomorrow"),
-    next7: t("nav.next7"),
-    later: t("common.more"),
-    none: t("common.none"),
-    "5": t("task.priorityHigh"),
-    "3": t("task.priorityMedium"),
-    "1": t("task.priorityLow"),
-    "0": t("task.priorityNone"),
-    all: t("common.all"),
-  };
-  if (key === "ungrouped") return t("board.ungrouped");
-  return known[key] ?? props.column.label ?? key;
+  return boardColumnLabel(props.column.label, (key) => t(key));
 });
+
+const titleParts = computed(() =>
+  props.searchColumnKey === props.column.key
+    ? splitHighlight(label.value, props.searchTerm ?? "")
+    : [{ text: label.value, hit: false }],
+);
 
 const visibleTasks = computed(() => props.column.tasks ?? []);
 // 已完成任务不混在待办里，收进分组底部的折叠区；按完成时间倒序，最多展示 20 条
@@ -303,7 +297,7 @@ function onDragStart(event: DragEvent, taskId: string) {
         class="name"
         :class="{ editable: canRename }"
         :title="canRename ? t('common.edit') : undefined"
-      >{{ label }}</span>
+      ><template v-for="(part, index) in titleParts" :key="index"><mark v-if="part.hit" class="search-mark">{{ part.text }}</mark><template v-else>{{ part.text }}</template></template></span>
       <span v-if="!props.collapsed && showCount" class="count">{{ activeTasks.length }}</span>
       <div
         v-if="!props.collapsed && (sectionMode || listMode) && column.key !== 'ungrouped'"

@@ -36,7 +36,7 @@ app/util/ —— 日期与本地时间工具（影响全项目日期口径）
 app/db/schema.go —— SQLite V1 全量建表 DDL，本地数据结构唯一来源（改动影响数据结构、迁移与同步负载）
 app/db/db.go —— 打开连接、PRAGMA、只读/替换打开与事务封装（影响所有仓储）
 app/db/migrate.go —— 按版本号顺序执行迁移并记录 schema_migrations（影响升级安全）
-app/settings/schema.go —— 设置键、类型、默认值、scope、分类权威清单（改动影响设置中心与前端默认值）（关联 FLOW_ID：SETTINGS_SAVE_001）
+app/settings/schema.go —— 设置键、类型、默认值、scope、分类权威清单（含 window.resetBoardOnShow 默认 true；改动影响设置中心与前端默认值）（关联 FLOW_ID：SETTINGS_SAVE_001、WINDOW_TOGGLE_001）
 app/model/model.go —— Task/List/Tag/Habit/Focus/设置等结构体与 JSON 标签（影响绑定与同步字段）
 app/service/task_service.go —— 任务增删改查、批量、提醒、回收站绑定入口（影响任务全链路）（关联 FLOW_ID：TASK_CREATE_001、TASK_UPDATE_001、TASK_DELETE_001、TASK_BULK_001）
 app/service/list_service.go —— 清单与文件夹 CRUD、排序绑定入口（影响侧边栏与清单视图）（关联 FLOW_ID：LIST_CREATE_001、LIST_UPDATE_001、LIST_DELETE_001）

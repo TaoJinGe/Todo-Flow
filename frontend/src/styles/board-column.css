@@ -93,6 +93,18 @@
 .name.editable:hover {
   background: var(--bg-hover);
 }
+.name .search-mark {
+  background: rgba(255, 214, 10, 0.42);
+  color: inherit;
+  border-radius: 3px;
+  padding: 0 1px;
+}
+@media (prefers-color-scheme: dark) {
+  .name .search-mark {
+    background: rgba(255, 214, 10, 0.55);
+    color: #1f1f1f;
+  }
+}
 /* 任务数：做成独立小胶囊，避免被误读成"列序号" */
 .count {
   flex: none;

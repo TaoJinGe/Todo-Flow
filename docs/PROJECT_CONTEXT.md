@@ -863,3 +863,12 @@ Todo Flow 已具备日常使用的完整功能与可复现验证记录，Windows
   - 线上更新前后：v0.2.67/v0.2.68 仅 `body` 变化；`id/tagName/name/isDraft/isPrerelease/publishedAt/url` 不变；各 5 个附件 name/size/digest 完全一致。更新后的线上 body 与本地 `README.md` 一致。
   - 未改历史迁移逻辑、未恢复标签功能、未 bump 版本、未发新 Release。
 - 教训：发布说明要按“数据是否已完成历史迁移”分段表述，不能因本版本无新迁移就写所有旧版本数据不受影响；共享模板 + 五语本地文件 + CI/release 强制检查 + 简体正文内嵌其他语言提醒四层兜底。
+
+## 90. 看板搜索三筛选实时定位与窗口重显复位（2026-12-30，v0.2.69）
+
+- 搜索需求：顶部单搜索框右侧三个可多选筛选按钮（看板/任务/正文）；至少勾一个后输入即实时搜索并自动定位，无需 Enter；同时多选仍按 看板列标题 → 任务标题 → 任务正文 排序；点击搜索区域外任何位置清空关键词、取消全部勾选、清除高亮。
+- 复位需求：主窗口从隐藏状态重新显示（快捷键/托盘/任意入口，`app:visibility true` 使 `ui.windowHidden` true→false）时，横向看板回最左、每列纵向回顶部，并清空搜索 query/筛选勾/高亮；做成 `window.resetBoardOnShow`（boolean，ScopeLocal，默认 true），关闭时保留上次滚动与搜索状态。
+- 实现：新增 `frontend/src/utils/boardSearch.ts`（分层匹配、多选、去 `[[tf:id]]` 标记、高亮切片）与 `boardColumnLabel.ts`（列显示标题翻译共用）；`BoardSearch.vue` 加 `看板/任务/正文` 勾选（右侧）、`searchScopeHint`；`BoardView.vue` 去 `committedQuery`，改 `searchScopes` + `watch` 实时 `applySearchMatch`，`clearSearch` 清空全部搜索状态、`onDocPointerDown` 外部清空并 blur，列标题命中给 `.name` 加 `.search-mark`，新增 `resetBoardViewOnShow` 与 `watch(ui.windowHidden)`（受 `settings.resetBoardOnShow` 控制）；`BoardColumn.vue` 用 `boardColumnLabel` 并支持列标题高亮；`app/settings/schema.go`/`SettingsWindow.vue`/`stores/settings.ts` 加设置与 getter；5 个 locale ts + 5 个 settings locale 文案；`go run ./tools/gen-web-schema` 更新 `settings-schema.json`。
+- 验证：`boardSearch.test.ts` 8 例；vitest 76 通过；`go vet ./...`、`go test ./...`、`gofmt -l`、`vue-tsc --noEmit`、`npm run build`、`go test ./tools/releasecheck` 通过。CDP 实测未勾筛选提示「先勾选搜索范围」，仅看板「导入」1/2 并高亮「导入清单」，加任务 1/4，下一条顺序为列→任务标题；全选后 1/4 首条；任务卡 pointerdown 后 query 空、0 勾选、0 高亮。复位：scrollLeft 150.4、某列 scrollTop 200、搜索看板+任务；派发 app:visibility(false→true) 后 scrollLeft=0、所有列 scrollTop=0、query 空、无勾选、无高亮；`window.resetBoardOnShow=false` 时同场景状态保留。设置页「窗口行为」可见新开关。
+- 未验证：真实鼠标/触控板/Shift+滚轮手势（用 CDP 设实际 scrollLeft/scrollTop 验证复位逻辑）；真实重启端到端；代码签名、Docker、macOS/Linux/ARM64。
+- 教训：搜索范围优先级与点击外部清空是两套状态，清空必须同时覆盖 query、scopes、markActive、index、lastColumnEl；窗口重显复位要复用既有 `app:visibility`/`ui.windowHidden` 事件而不改后端窗口逻辑；新设置默认值必须同步 schema、前端 getter、五语文案与 web schema。
